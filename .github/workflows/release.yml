@@ -14,8 +14,9 @@ on:
       quarto:
         type: choice
         description: "Quarto version"
-        default: "release"
+        default: "auto"
         options:
+          - "auto"
           - "release"
           - "pre-release"
 
@@ -34,4 +35,4 @@ jobs:
     with:
       gh-app-id: ${{ vars.APP_ID }}
       version: ${{ inputs.version }}
-      quarto: ${{ inputs.quarto }}
+      quarto: ${{ inputs.quarto || 'auto' }}

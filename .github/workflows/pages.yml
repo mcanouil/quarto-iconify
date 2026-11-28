@@ -24,8 +24,9 @@ on:
       quarto:
         type: choice
         description: "Quarto version"
-        default: "release"
+        default: "auto"
         options:
+          - "auto"
           - "release"
           - "pre-release"
 
@@ -41,4 +42,4 @@ jobs:
       id-token: write
     with:
       use-main-as-release: ${{ inputs.use-main-as-release || false }}
-      quarto: ${{ inputs.quarto || 'release' }}
+      quarto: ${{ inputs.quarto || 'auto' }}
