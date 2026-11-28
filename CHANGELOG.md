@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- fix: Find the project folder in Quarto 2 too, so the Typst SVG cache is written to and cleaned from the project folder. (#106)
+
 ## 4.2.2 (2026-09-23)
 
 ### Documentation
