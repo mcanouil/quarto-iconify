@@ -27,10 +27,10 @@ website:
   repo-url: https://github.com/mcanouil/quarto-iconify
   open-graph:
     image: assets/social/og-image.png
-    image-alt: "The quarto-iconify social card: the extension name and the \"shortcode\" badge over the line \"Access over 200,000 open source icons in your documents\", beside a dark code window showing document.qmd."
+    image-alt: "Social card for quarto-iconify: the name over the line 'Draw any of over 200,000 Iconify icons from one shortcode.', with the type shortcode and filter under a thin line."
   twitter-card:
     image: assets/social/og-image.png
-    image-alt: "The quarto-iconify social card: the extension name and the \"shortcode\" badge over the line \"Access over 200,000 open source icons in your documents\", beside a dark code window showing document.qmd."
+    image-alt: "Social card for quarto-iconify: the name over the line 'Draw any of over 200,000 Iconify icons from one shortcode.', with the type shortcode and filter under a thin line."
   # The Quarto project root is `docs/`, so without this every edit and issue
   # link points at a path one level up from the page it was built for.
   repo-subdir: docs

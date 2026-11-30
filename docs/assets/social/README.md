@@ -10,7 +10,7 @@ It is not authored here.
 The card comes from [quarto-social-cards](https://github.com/mcanouil/quarto-social-cards), a Typst
 template that renders one card per Quarto extension.
 The catalogue entry for this extension is the `#social-card(...)` block with
-`extension-name: "iconify"`.
+`name: "iconify"`.
 
 To regenerate, run `./export-cards.sh` in that repository, then resize its output into this
 directory:
