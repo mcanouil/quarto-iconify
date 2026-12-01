@@ -1,0 +1,1171 @@
+/*-- scss:rules --*/
+
+.atelier-version {
+  display: inline-flex;
+  align-items: center;
+  margin-inline-start: 0.5rem;
+  padding: 0.25rem 0.45rem;
+  border-radius: 999px;
+  background: var(--atelier-navbar-accent-soft);
+  color: var(--atelier-navbar-accent);
+  font-family: var(--bs-font-monospace);
+  font-size: 0.72rem;
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.quarto-secondary-nav .atelier-version {
+  flex-shrink: 0;
+  align-self: center;
+  background: var(--atelier-sidebar-accent-soft);
+  color: var(--atelier-sidebar-accent);
+}
+
+.quarto-secondary-nav .container-fluid:has(> .atelier-version) {
+  .quarto-page-breadcrumbs,
+  a.flex-grow-1,
+  .breadcrumb-item,
+  .quarto-secondary-nav-title {
+    min-width: 0;
+    overflow: hidden;
+  }
+
+  .breadcrumb {
+    flex-wrap: nowrap;
+    min-width: 0;
+  }
+
+  .breadcrumb-item,
+  .quarto-secondary-nav-title {
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .breadcrumb-item a:focus-visible {
+    outline-offset: -2px;
+  }
+
+  .breadcrumb-item:not(:last-child) {
+    flex-shrink: 1000;
+  }
+
+  .breadcrumb-item:first-child:not(:last-child) {
+    min-width: 3ch;
+  }
+}
+
+@include media-breakpoint-down(lg) {
+  body:has(#quarto-header .quarto-secondary-nav .atelier-version)
+    #quarto-sidebar
+    .sidebar-title
+    .atelier-version {
+    display: none;
+  }
+}
+
+.navbar #quarto-search .aa-DetachedSearchButton {
+  .atelier-search-label,
+  kbd {
+    display: none;
+  }
+}
+
+@include media-breakpoint-up(lg) {
+  // Quarto pads the bar through `#quarto-header > nav`, which this has to match.
+  #quarto-header > .navbar.navbar-expand-lg {
+    padding-inline: 0;
+    padding-bottom: 0;
+  }
+
+  .navbar.navbar-expand-lg {
+    --atelier-navbar-pad: 1.75rem;
+
+    .navbar-container {
+      padding-inline: var(--atelier-navbar-pad);
+      flex-wrap: wrap;
+      row-gap: 0;
+      align-items: center;
+    }
+
+    // The !important flags below beat !important rules: Bootstrap's
+    // `display: flex` on the expanded collapse and its `.me-auto` margin,
+    // Quarto's brand container margins, and the control padding in
+    // `html/theme.scss`.
+    .navbar-collapse {
+      display: contents !important;
+    }
+
+    .navbar-brand-container {
+      order: 0;
+      margin: 0 !important;
+      display: flex;
+      align-items: center;
+      padding-block: 0.55rem;
+    }
+
+    #quarto-search.type-overlay {
+      order: 1;
+      margin-inline-start: auto;
+    }
+
+    .quarto-navbar-tools {
+      order: 2;
+      margin-inline-start: var(--atelier-navbar-control-gap);
+    }
+
+    .navbar-nav:not(.me-auto) {
+      order: 2;
+    }
+
+    .navbar-nav.me-auto {
+      order: 3;
+      flex: 0 0 calc(100% + 2 * var(--atelier-navbar-pad));
+      gap: 0.25rem;
+      margin: 0 calc(-1 * var(--atelier-navbar-pad)) !important;
+      padding: 0 calc(var(--atelier-navbar-pad) - 0.6rem);
+      background: var(--atelier-navbar-surface);
+      border-top: 1px solid var(--atelier-navbar-border);
+      width: auto;
+    }
+
+    #quarto-search .aa-DetachedSearchButton {
+      gap: 0.5rem;
+      min-width: 200px;
+      padding: 0.3rem 0.4rem 0.3rem 0.7rem !important;
+      border-radius: 999px;
+      justify-content: flex-start;
+      border: 1px solid var(--atelier-navbar-control-border);
+      font-size: 0.83rem;
+
+      .atelier-search-label {
+        display: inline;
+        color: var(--atelier-navbar-muted);
+      }
+
+      kbd {
+        display: inline;
+        margin-inline-start: auto;
+        padding: 0.05rem 0.35rem;
+        border: 1px solid var(--atelier-navbar-control-border);
+        border-radius: 5px;
+        background: var(--atelier-navbar-surface);
+        color: var(--atelier-navbar-muted);
+        font-size: 0.72rem;
+      }
+    }
+  }
+}
+
+.navbar .navbar-nav.me-auto .nav-link {
+  padding: 0.55rem 0.6rem;
+  border-bottom: 3px solid transparent;
+  font-size: 0.86rem;
+  color: var(--atelier-navbar-muted);
+
+  &:hover {
+    color: var(--atelier-navbar-fg);
+  }
+
+  &.active {
+    border-bottom-color: var(--atelier-navbar-accent-mark);
+  }
+}
+
+// Quarto marks the current page by colour alone, which fails WCAG 1.4.1
+// when the two colours are close. Add weight and a bottom marker in every
+// list, including the right-hand one.
+// Upstream: https://github.com/quarto-dev/quarto-cli/issues/15191
+// Remove when: the minimum Quarto version includes the fix.
+.navbar .navbar-nav .nav-link.active {
+  color: var(--atelier-navbar-fg);
+  font-weight: 650;
+  border-bottom: 3px solid var(--atelier-navbar-accent-mark);
+}
+
+// The widget menu shadow is fixed in widget.css, with no property to set, so it
+// is repainted from the shadow token here.
+body .gitlink-widget:not(.gitlink-widget-sidebar, .gitlink-widget-tools *) .gitlink-widget-dropdown {
+  box-shadow: 0 12px 30px -16px var(--atelier-shadow);
+}
+
+body .gitlink-widget-tools .gitlink-widget-dropdown {
+  box-shadow: none;
+}
+
+// The widget and the search button are added after the first paint, so each one
+// keeps a width that is known before the paint: otherwise the row can wrap late
+// and move the page down.
+@include media-breakpoint-down(sm) {
+  .navbar {
+    .quarto-navbar-tools .gitlink-widget-stats {
+      display: none;
+    }
+
+    .quarto-navbar-tools .quarto-navigation-tool[href$="#gitlink-widget"] {
+      width: calc(20px + 6px + 16px + 1.2rem + 2px);
+    }
+
+    #quarto-search:empty {
+      min-width: var(--atelier-navbar-control-size);
+      min-height: var(--atelier-navbar-control-size);
+    }
+
+    // Quarto's wrapper is a block around an inline button, so its line box
+    // adds the space below the baseline and the mounted search is taller than
+    // the other controls.
+    #quarto-search .aa-Autocomplete {
+      display: flex;
+    }
+  }
+}
+
+body.docked .sidebar-navigation {
+  .sidebar-item-section > .sidebar-item-container > .sidebar-item-text.sidebar-item-toggle {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    width: 100%;
+    min-height: 24px;
+    padding: 0.35rem 0.55rem;
+    border-radius: $border-radius-sm;
+    color: var(--atelier-sidebar-fg);
+    font-weight: 650;
+    text-align: start;
+
+    &:hover {
+      background: var(--atelier-sidebar-surface);
+    }
+
+    > .bi:not(.bi-chevron-right) {
+      width: 15px;
+      height: 15px;
+      font-size: 15px;
+      color: var(--atelier-sidebar-muted);
+    }
+
+    > .menu-text {
+      flex: 1 1 auto;
+    }
+
+    > .bi-chevron-right {
+      margin-inline-start: auto;
+      color: var(--atelier-sidebar-muted);
+    }
+  }
+
+  .sidebar-link {
+    padding: 0.32rem 0.6rem;
+    border-radius: $border-radius-sm;
+    color: var(--atelier-sidebar-muted);
+
+    &:hover,
+    &:focus-visible {
+      background: var(--atelier-sidebar-surface);
+      color: var(--atelier-sidebar-fg);
+    }
+
+    &:is(.active, [aria-current="page"]) {
+      background: var(--atelier-sidebar-accent-soft);
+      color: var(--atelier-sidebar-accent);
+      box-shadow: inset 3px 0 0 var(--atelier-sidebar-accent-mark);
+    }
+  }
+}
+
+// Quarto marks the current page by colour alone, which fails WCAG 1.4.1 when
+// the two colours are close. Add weight, and a 3 px marker in the docked menu.
+// A floating sidebar does not take the docked menu style, so the weight is set
+// here for both.
+// Upstream: https://github.com/quarto-dev/quarto-cli/issues/15191
+// Remove when: the minimum Quarto version includes the fix.
+.sidebar-navigation .sidebar-link:is(.active, [aria-current="page"]) {
+  font-weight: 650;
+}
+
+$sidebar-search-height: 32px;
+
+body.docked:not(:has(#quarto-header .navbar)) .sidebar-navigation {
+  // Quarto pads the column on one side only. Each block takes its own side
+  // padding instead, so the tools centre on the column.
+  padding-inline: 0;
+
+  // Quarto gives the header `text-left` both when `sidebar.alignment` is `left`
+  // and when it is not set, so the two cannot be told apart. The header is
+  // centred unless `alignment` is `right`, which Bootstrap's `text-end` applies.
+  .sidebar-header {
+    display: grid;
+    gap: 0.75rem;
+    margin: 0;
+    text-align: center;
+    padding: 1rem 0.9rem 0.8rem;
+    border-bottom: 1px solid var(--atelier-sidebar-border);
+  }
+
+  .sidebar-title {
+    margin: 0;
+
+    > a {
+      font-weight: 650;
+    }
+
+    .atelier-version {
+      display: flex;
+      width: fit-content;
+      margin: 0.4rem auto 0;
+      background: var(--atelier-sidebar-accent-soft);
+      color: var(--atelier-sidebar-accent);
+    }
+  }
+
+  .sidebar-header.text-end .atelier-version {
+    margin-inline: auto 0;
+  }
+
+  // Quarto pads every child of the sidebar 1em on the right. The wrapper of the
+  // search field is the one child without its own padding here, so it drops
+  // that padding, and the field centres on the column.
+  > :has(> .sidebar-search) {
+    padding-inline: 0;
+  }
+
+  .sidebar-search {
+    margin: 0;
+    padding-inline: 0.9rem;
+
+    .aa-Form {
+      border-radius: $border-radius-sm;
+    }
+  }
+
+  .sidebar-tools-main {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.3rem;
+    margin: 0;
+    padding-inline: 0.9rem;
+    // Quarto orders the tools after the menu; the document order puts them
+    // under the search field.
+    order: 0;
+    // The gitlink widget stacks the row into a column from an id selector.
+    flex-direction: row;
+    flex-wrap: wrap;
+    width: auto;
+
+    > * {
+      min-width: 32px;
+      min-height: 32px;
+    }
+
+    .gitlink-widget {
+      order: 0;
+    }
+  }
+
+  .sidebar-header .sidebar-tools-main {
+    padding-inline: 0;
+  }
+
+  .sidebar-header.text-end .sidebar-tools-main,
+  .sidebar-header.text-end ~ .sidebar-tools-main {
+    justify-content: flex-end;
+  }
+
+  .sidebar-menu-container {
+    padding-inline: 0.75rem;
+  }
+
+  .sidebar-menu-container:not(.atelier-stepper) > ul > .sidebar-item-section > .sidebar-item-container > .sidebar-item-text.sidebar-item-toggle {
+    padding: 0.9rem 0.6rem 0.35rem;
+    color: var(--atelier-sidebar-muted);
+    font-size: 0.72rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+}
+
+// Quarto fills the sidebar search box only after the first paint, so the box
+// grows from 0 to its height and moves the sidebar. This rule gives the empty
+// box and the filled box the same height, with or without a navbar. With the
+// overlay type, the button gets the same height, because it is shorter than
+// the textbox.
+// Upstream: none filed (no WCAG criterion; layout shift on load)
+// Remove when: Quarto gives the search box its height in the served markup.
+body:is(.docked, .floating) .sidebar-navigation .sidebar-search {
+  #quarto-search:empty,
+  .aa-Form,
+  .aa-DetachedSearchButton {
+    min-height: $sidebar-search-height;
+  }
+}
+
+// The floating card and the table of contents card float with the same gap.
+:root {
+  --atelier-side-card-gap: 14px;
+}
+
+#quarto-margin-sidebar {
+  padding-top: var(--atelier-side-card-gap);
+}
+
+@include media-breakpoint-up(lg) {
+  #quarto-margin-sidebar {
+    padding-bottom: var(--atelier-side-card-gap);
+  }
+}
+
+// A floating sidebar has no column of its own. It becomes a card on the sidebar
+// tokens, with the sidebar border and the theme radius, so that its links keep
+// contrast on the surface they sit on.
+// From the lg breakpoint up, the card keeps the gap under the header, under the
+// title banner, and above the viewport bottom and the footer. Quarto writes
+// `top` and `max-height` inline from the header height, so the card overrides
+// them with the offset that sidebar-offset.html copies.
+// Remove when: never, because Atelier makes the floating sidebar a card.
+body.floating .sidebar.sidebar-navigation {
+  border: 1px solid var(--atelier-sidebar-border);
+  border-radius: $border-radius;
+  background-color: var(--atelier-sidebar-bg);
+  color: var(--atelier-sidebar-fg);
+
+  @include media-breakpoint-up(lg) {
+    top: calc(var(--atelier-header-offset, 0px) + var(--atelier-side-card-gap)) !important;
+    max-height: calc(100vh - var(--atelier-header-offset, 0px) - 2 * var(--atelier-side-card-gap)) !important;
+    margin-block: var(--atelier-side-card-gap);
+  }
+
+  @include atelier-sidebar-items;
+
+  .sidebar-divider {
+    border-top-color: var(--atelier-sidebar-border);
+    opacity: 1;
+  }
+}
+
+// Until the icon font loads, the sidebar chevron is a fallback glyph of
+// another width, so the chevron moves sideways when the font comes. The box
+// keeps the width of the icon glyph, which is one em, from the first paint.
+#quarto-sidebar .sidebar-item-toggle > .bi {
+  box-sizing: content-box;
+  width: 1em;
+}
+
+.quarto-secondary-nav .quarto-btn-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 32px;
+  min-height: 32px;
+  color: var(--atelier-sidebar-fg);
+
+  &:hover {
+    color: var(--atelier-sidebar-accent);
+  }
+}
+
+#quarto-content .quarto-sidebar-toggle {
+  border-color: var(--atelier-toc-border);
+  background: var(--atelier-toc-bg);
+}
+
+#quarto-content .quarto-sidebar-toggle-title {
+  color: var(--atelier-toc-fg);
+}
+
+.quarto-sidebar-toggle-icon {
+  color: var(--atelier-toc-muted);
+}
+
+.quarto-sidebar-toggle.expanded .quarto-sidebar-toggle-title {
+  border-bottom-color: var(--atelier-toc-border);
+}
+
+.quarto-sidebar-toggle-contents {
+  background-color: var(--atelier-toc-bg);
+  color: var(--atelier-toc-fg);
+
+  .toc-action {
+    border: 0;
+    background: transparent;
+    color: var(--atelier-toc-muted);
+  }
+
+  :is(a, button):focus-visible {
+    outline-color: var(--atelier-toc-accent);
+  }
+}
+
+// Quarto sets its own colour with !important, so this one needs it as well.
+#TOC .nav-link.active {
+  color: var(--atelier-toc-accent) !important;
+  font-weight: 650;
+}
+
+// Quarto draws a grey rule along the left of each entry and mutes the section
+// number. The rule takes the border token, and the number takes the ink of its
+// entry, which the entry holds to contrast.
+#TOC .nav-link:not(.active) {
+  border-left-color: var(--atelier-border);
+}
+
+#TOC .nav-link .header-section-number {
+  color: inherit;
+}
+
+#quarto-content #TOC :is(.nav-link:not(.active), .toc-action):hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+#quarto-margin-sidebar #TOC {
+  padding: 0.9rem;
+  border: 1px solid var(--atelier-toc-border);
+  border-radius: $border-radius;
+  background: var(--atelier-toc-bg);
+  color: var(--atelier-toc-fg);
+  font-size: 0.84rem;
+
+  #toc-title {
+    margin: 0 0 0.6rem;
+    color: var(--atelier-toc-muted);
+    font-size: 0.74rem;
+    font-weight: 650;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .atelier-toc-meta {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+    margin-bottom: 0.7rem;
+    color: var(--atelier-toc-muted);
+    font-size: 0.78rem;
+  }
+
+  .atelier-toc-reading-time {
+    min-height: 1lh;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .atelier-toc-meta.atelier-filled > .atelier-toc-reading-time {
+      animation: atelier-bar-fade 150ms ease-out;
+    }
+  }
+
+  ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  ul ul {
+    margin: 0;
+  }
+
+  .nav-link,
+  .toc-action {
+    display: block;
+    padding: 0.22rem 0.5rem;
+    border: 0;
+    border-radius: 0.25rem;
+    background: transparent;
+    color: var(--atelier-toc-muted);
+    text-decoration: none;
+
+    &:hover {
+      color: var(--atelier-toc-fg);
+    }
+  }
+
+  ul ul .nav-link {
+    padding-left: 1.3rem;
+  }
+
+  :is(a, button):focus-visible {
+    outline-color: var(--atelier-toc-accent);
+  }
+
+  // Quarto sets the current entry colour with !important and adds a left
+  // border, so both are overridden here. Only !important beats !important.
+  .nav-link.active {
+    border-left: 0;
+    background: var(--atelier-toc-accent-soft);
+    color: var(--atelier-toc-accent) !important;
+    font-weight: 650;
+  }
+
+  .toc-actions {
+    margin-top: 0.9rem;
+    padding-top: 0.8rem;
+    border-top: 1px solid var(--atelier-toc-border);
+
+    ul {
+      display: grid;
+      gap: 0.1rem;
+    }
+
+    .toc-action {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      width: 100%;
+      min-height: 28px;
+      font: inherit;
+      text-align: left;
+    }
+
+    .bi {
+      width: 14px;
+      height: 14px;
+      margin: 0;
+    }
+
+    .bi::before {
+      width: 14px;
+      height: 14px;
+      font-size: 14px;
+    }
+  }
+}
+
+// A project pins one type with a `#quarto-announcement.alert-<type>` rule that
+// sets the custom properties, as a `:root` value does not win.
+#quarto-announcement {
+  @each $name, $value in $theme-colors {
+    &.alert-#{$name} {
+      $tint: mix($value, $body-bg, 6%);
+      --atelier-announcement-bg: #{$tint};
+      --atelier-announcement-border: #{atelier-hue-border($value, $body-bg)};
+      --atelier-announcement-ink: #{atelier-hue-ink($value, $body-color, $tint)};
+      --atelier-announcement-hover: #{mix($value, $body-bg, 22%)};
+    }
+  }
+
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin: 0;
+  padding: 0.5rem 1rem;
+  border: 0;
+  border-bottom: 1.5px solid var(--atelier-announcement-border);
+  border-radius: 0;
+  background: var(--atelier-announcement-bg);
+  color: var(--atelier-fg);
+  font-size: 0.88rem;
+
+  .atelier-announcement-label {
+    display: inline-flex;
+    flex: none;
+    gap: 0.35rem;
+    align-items: center;
+    padding: 0.12rem 0.5rem;
+    border: 1.5px solid var(--atelier-announcement-border);
+    border-radius: $border-radius-sm;
+    background: var(--atelier-bg);
+    color: var(--atelier-announcement-ink);
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  .quarto-announcement-icon {
+    width: 13px;
+    height: 13px;
+    margin: 0;
+    font-size: 13px;
+    line-height: 1;
+    color: inherit;
+  }
+
+  .quarto-announcement-content {
+    flex: 1;
+    color: var(--atelier-fg);
+
+    p {
+      margin: 0;
+      color: var(--atelier-fg);
+    }
+
+    a {
+      color: var(--atelier-fg);
+      text-decoration-color: var(--atelier-announcement-border);
+      text-underline-offset: 3px;
+    }
+  }
+
+  .quarto-announcement-action {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: $border-radius-sm;
+    background: transparent;
+    color: var(--atelier-fg);
+    font-size: 14px;
+    line-height: 1;
+    cursor: pointer;
+
+    &:hover,
+    &:focus-visible {
+      background: var(--atelier-announcement-hover);
+    }
+  }
+}
+
+// The popups use the tippy theme `quarto`, which has low contrast in the dark
+// scheme, so the surface takes the tokens.
+// Upstream: https://github.com/quarto-dev/quarto-cli/issues/13195
+// Remove when: the minimum Quarto version includes the fix.
+.tooltip {
+  --bs-tooltip-bg: var(--atelier-navbar-bg);
+  --bs-tooltip-color: var(--atelier-navbar-fg);
+  --bs-tooltip-opacity: 1;
+  --bs-tooltip-border-radius: #{$border-radius-sm};
+}
+
+.tooltip .tooltip-inner {
+  border: 1px solid var(--atelier-navbar-accent);
+  box-shadow: 0 6px 20px var(--atelier-shadow);
+  font-size: 0.85rem;
+  font-weight: 500;
+}
+
+.tippy-box[data-theme~="atelier"] {
+  font-size: 0.85rem;
+  font-weight: 500;
+}
+
+.tippy-box[data-theme~="atelier"] .tippy-content {
+  padding: 0.2rem 0.55rem;
+}
+
+// Tippy has no Sass variables, so the popup colours are set here.
+.tippy-box[data-theme~="quarto"] {
+  border: 1px solid var(--atelier-control-border);
+  background-color: var(--atelier-bg);
+  color: var(--atelier-fg);
+}
+
+.tippy-box[data-theme~="quarto"],
+:is(main, #title-block-header) .dropdown-menu {
+  border-radius: $border-radius;
+  box-shadow: 0 14px 30px -16px var(--atelier-shadow);
+}
+
+.tippy-box[data-theme~="quarto"] > .tippy-backdrop {
+  background-color: var(--atelier-bg);
+}
+
+// Quarto draws each arrow from two triangles, a fill in the page background and
+// an outline in the border colour, both baked in as Sass values. Paint them from
+// the tokens, so the arrow follows the box. Tippy gives the arrow its own dark
+// grey ink, which the fill triangle inherits on the sides that are not painted.
+.tippy-box[data-theme~="quarto"] > .tippy-arrow {
+  color: var(--atelier-bg);
+}
+
+@each $side in top, bottom, left, right {
+  .tippy-box[data-theme~="quarto"][data-placement^="#{$side}"] > .tippy-arrow::before {
+    border-#{$side}-color: var(--atelier-bg);
+  }
+
+  .tippy-box[data-theme~="quarto"][data-placement^="#{$side}"] > .tippy-arrow::after {
+    border-#{$side}-color: var(--atelier-control-border);
+  }
+}
+
+:is(main, #title-block-header) .dropdown-menu {
+  padding: 0.35rem;
+  font-size: 0.86rem;
+
+  .dropdown-header {
+    font-size: 0.74rem;
+    font-weight: 650;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .dropdown-item {
+    padding: 0.38rem 0.55rem;
+    border-radius: $border-radius-sm;
+    font-size: 0.86rem;
+  }
+}
+
+// Quarto bakes the code tools icon into a data URI with a fixed fill, and again
+// for the hover and the banner. Draw it as a mask over the text colour, from
+// the same icon, so the button and the icon follow one token.
+$atelier-icon-code: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16"><path d="M10.478 1.647a.5.5 0 1 0-.956-.294l-4 13a.5.5 0 0 0 .956.294l4-13zM4.854 4.146a.5.5 0 0 1 0 .708L1.707 8l3.147 3.146a.5.5 0 0 1-.708.708l-3.5-3.5a.5.5 0 0 1 0-.708l3.5-3.5a.5.5 0 0 1 .708 0zm6.292 0a.5.5 0 0 0 0 .708L14.293 8l-3.147 3.146a.5.5 0 0 0 .708.708l3.5-3.5a.5.5 0 0 0 0-.708l-3.5-3.5a.5.5 0 0 0-.708 0z"/></svg>');
+
+.code-tools-button {
+  color: var(--atelier-muted);
+}
+
+.code-tools-button:hover {
+  color: var(--atelier-fg);
+}
+
+.quarto-title-banner .code-tools-button,
+.quarto-title-banner .code-tools-button:hover {
+  color: currentcolor;
+}
+
+.code-tools-button > .bi::before,
+.code-tools-button:hover > .bi::before,
+.quarto-title-banner .code-tools-button > .bi::before,
+.quarto-title-banner .code-tools-button:hover > .bi::before {
+  @include atelier-icon-mask($atelier-icon-code);
+}
+
+#quarto-search-results .aa-Panel,
+.aa-DetachedContainer {
+  border: 1px solid var(--atelier-control-border);
+  background-color: var(--atelier-bg);
+  box-shadow: 0 18px 40px -20px var(--atelier-shadow);
+  color: var(--atelier-fg);
+}
+
+#quarto-search-results .aa-Panel,
+.aa-DetachedContainer--modal {
+  border-radius: $border-radius-lg;
+}
+
+.aa-DetachedOverlay {
+  background-color: var(--atelier-overlay);
+}
+
+.aa-DetachedContainer .aa-Panel,
+.aa-DetachedFormContainer {
+  background-color: var(--atelier-bg);
+}
+
+.aa-DetachedFormContainer {
+  border-bottom-color: var(--atelier-border);
+}
+
+.aa-DetachedFormContainer .aa-Form {
+  border-color: var(--atelier-control-border);
+  background-color: var(--atelier-bg);
+  color: var(--atelier-fg);
+}
+
+:is(.aa-DetachedOverlay, #quarto-search-results) .aa-SourceHeader .search-result-header {
+  background-color: var(--atelier-surface);
+  color: var(--atelier-fg);
+}
+
+// Quarto fades the field icons, the placeholder, and the clear and copy buttons
+// with opacity, which leaves their text under 4.5:1. Use the muted text colour
+// at full strength instead.
+// Upstream: https://github.com/quarto-dev/quarto-cli/issues/15189
+// Remove when: the minimum Quarto version includes the fix.
+:is(.aa-Autocomplete:not(.sidebar-search *), .aa-DetachedFormContainer) .aa-Form .aa-InputWrapper .aa-Input::placeholder,
+:is(.aa-Autocomplete:not(.sidebar-search *), .aa-DetachedFormContainer) .aa-Form .aa-InputWrapperPrefix :is(.aa-Label, .aa-LoadingIndicator) svg,
+:is(.aa-Autocomplete, .aa-DetachedFormContainer) .aa-Form .aa-InputWrapperPrefix .aa-SubmitButton,
+:is(.aa-Autocomplete, .aa-DetachedFormContainer) .aa-Form .aa-InputWrapperSuffix :is(.aa-ClearButton, .aa-CopyButton),
+.aa-DetachedCancelButton {
+  color: var(--atelier-muted);
+  opacity: 1;
+}
+
+.sidebar-search .aa-Form :is(.aa-SubmitButton, .aa-ClearButton, .aa-CopyButton) {
+  color: var(--atelier-sidebar-muted);
+  opacity: 1;
+}
+
+// Quarto fills the result inside the item with the primary colour and white
+// text, which covers an inset shadow on the item, so the result is cleared and
+// the item carries both.
+:is(.aa-DetachedOverlay, #quarto-search-results) li.aa-Item[aria-selected="true"] {
+  background-color: var(--atelier-accent-soft);
+  box-shadow: inset 3px 0 0 var(--atelier-accent-mark);
+}
+
+:is(.aa-DetachedOverlay, #quarto-search-results) li.aa-Item[aria-selected="true"] :is(
+    .search-item,
+    .search-item.search-result-more,
+    .search-item .search-result-section,
+    .search-item .search-result-text,
+    .search-item .search-result-title-container,
+    .search-item .search-result-text-container
+  ) {
+  background-color: transparent;
+  color: var(--atelier-fg);
+}
+
+:is(.aa-DetachedOverlay, #quarto-search-results) li.aa-Item[aria-selected] .search-item mark.search-match {
+  background-color: var(--atelier-accent-soft);
+  color: var(--atelier-accent-ink);
+  font-weight: 650;
+}
+
+:is(.aa-DetachedOverlay, #quarto-search-results) li.aa-Item[aria-selected="true"] .search-item mark.search-match {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+// Quarto leaves the search button and its icon box in a fixed white, which
+// neither bar uses; the glyph and the label draw their own colour. Give the
+// button the ink of the bar it sits on.
+.navbar #quarto-search .aa-DetachedSearchButton,
+.navbar #quarto-search .aa-DetachedSearchButtonIcon {
+  color: var(--atelier-navbar-fg);
+}
+
+.sidebar-navigation #quarto-search .aa-DetachedSearchButton,
+.sidebar-navigation #quarto-search .aa-DetachedSearchButtonIcon {
+  color: var(--atelier-sidebar-fg);
+}
+
+// The text takes the chrome muted ink, because Quarto's `$text-muted` is held
+// to AA on the page rather than on the bar.
+//
+// Quarto lays the three columns out with flex, stacks the centre one below
+// `lg` and the other two below `md`, and pushes the centre one to the end with
+// `order`. A grid gives three equal columns from `md` up and one column below,
+// in the order the markup has.
+// Upstream: https://github.com/quarto-dev/quarto-cli/issues/13665
+// Remove when: the minimum Quarto version includes the fix.
+footer.footer .nav-footer {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+  align-items: center;
+  padding: 0.9rem 1.2rem;
+  color: var(--atelier-navbar-muted);
+  font-size: 0.84rem;
+
+  // Quarto paints this wrapper grey with a bare class, so it does not inherit.
+  .nav-footer-contents {
+    color: var(--atelier-navbar-muted);
+  }
+
+  .nav-footer-left,
+  .nav-footer-center,
+  .nav-footer-right {
+    flex: none;
+    order: 0;
+    min-height: 0;
+    margin: 0;
+  }
+
+  .nav-footer-center {
+    text-align: center;
+  }
+
+  @include media-breakpoint-up(md) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+
+    .nav-footer-left {
+      text-align: left;
+    }
+
+    .nav-footer-right {
+      text-align: right;
+    }
+  }
+
+  p {
+    margin: 0;
+  }
+
+  a {
+    color: var(--atelier-navbar-fg);
+    text-decoration: none;
+
+    &:hover,
+    &:focus-visible {
+      color: var(--atelier-navbar-accent);
+      text-decoration: underline;
+    }
+  }
+
+  // A link inside a line of text differs from the text by less than 3:1, so
+  // the underline is what marks it.
+  p a {
+    text-decoration: underline;
+  }
+
+  .toc-actions a.toc-action {
+    min-height: 24px;
+    color: var(--atelier-navbar-muted);
+
+    &:hover,
+    &:focus-visible {
+      color: var(--atelier-navbar-fg);
+      text-decoration: underline;
+    }
+  }
+}
+
+// The page focus ring is held against the page. The footer, the floating
+// sidebar card and the title banner are painted with the chrome colour, so
+// their ring takes the accent of that surface, as the navbar does.
+footer.footer,
+.quarto-title-banner {
+  :is(a, button):focus-visible {
+    outline-color: var(--atelier-navbar-accent);
+  }
+}
+
+body.floating .sidebar.sidebar-navigation :is(a, button):focus-visible {
+  outline-color: var(--atelier-sidebar-accent);
+}
+
+.sidebar .sidebar-footer {
+  color: var(--atelier-sidebar-muted);
+}
+
+$atelier-toc-link-lists: ".quarto-alternate-formats, .quarto-alternate-notebooks, .quarto-other-links, .quarto-code-links";
+
+:is(#{$atelier-toc-link-lists}) a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+}
+
+// Quarto sets the hover colour of every link in the table of contents with
+// `!important`, so this one needs it too, with the same specificity.
+.sidebar nav[role="doc-toc"] :is(#{$atelier-toc-link-lists}) ul > li > a:hover,
+.sidebar nav[role="doc-toc"] :is(#{$atelier-toc-link-lists}) ul > li > a:focus-visible {
+  color: var(--atelier-toc-accent) !important;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+// Quarto bakes the glyph of the reader toggle into a data URI with the colour
+// of the bar and swaps it on the active state, so it cannot follow the accent.
+// The selectors name both states to match the specificity of Quarto's.
+$atelier-icon-reader: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="black" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M0 .5A.5.5 0 0 1 .5 0h4a.5.5 0 0 1 0 1h-4A.5.5 0 0 1 0 .5Zm0 2A.5.5 0 0 1 .5 2h7a.5.5 0 0 1 0 1h-7a.5.5 0 0 1-.5-.5Zm9 0a.5.5 0 0 1 .5-.5h5a.5.5 0 0 1 0 1h-5a.5.5 0 0 1-.5-.5Zm-9 2A.5.5 0 0 1 .5 4h3a.5.5 0 0 1 0 1h-3a.5.5 0 0 1-.5-.5Zm5 0a.5.5 0 0 1 .5-.5h5a.5.5 0 0 1 0 1h-5a.5.5 0 0 1-.5-.5Zm7 0a.5.5 0 0 1 .5-.5h3a.5.5 0 0 1 0 1h-3a.5.5 0 0 1-.5-.5Zm-12 2A.5.5 0 0 1 .5 6h6a.5.5 0 0 1 0 1h-6a.5.5 0 0 1-.5-.5Zm8 0a.5.5 0 0 1 .5-.5h5a.5.5 0 0 1 0 1h-5a.5.5 0 0 1-.5-.5Zm-8 2A.5.5 0 0 1 .5 8h5a.5.5 0 0 1 0 1h-5a.5.5 0 0 1-.5-.5Zm7 0a.5.5 0 0 1 .5-.5h7a.5.5 0 0 1 0 1h-7a.5.5 0 0 1-.5-.5Zm-7 2a.5.5 0 0 1 .5-.5h8a.5.5 0 0 1 0 1h-8a.5.5 0 0 1-.5-.5Zm0 2a.5.5 0 0 1 .5-.5h4a.5.5 0 0 1 0 1h-4a.5.5 0 0 1-.5-.5Zm0 2a.5.5 0 0 1 .5-.5h2a.5.5 0 0 1 0 1h-2a.5.5 0 0 1-.5-.5Z"/></svg>');
+
+.navbar .quarto-reader-toggle:is(.reader, :not(.reader)) .bi::before,
+.sidebar-navigation .quarto-reader-toggle:is(.reader, :not(.reader)) .bi::before {
+  @include atelier-icon-mask($atelier-icon-reader, contain, $forced: LinkText);
+}
+
+.navbar .quarto-reader-toggle.reader {
+  color: var(--atelier-navbar-accent);
+
+  .quarto-reader-toggle-btn {
+    background-color: var(--atelier-navbar-accent-soft);
+    border-radius: var(--bs-border-radius-sm);
+  }
+}
+
+.sidebar-navigation .quarto-reader-toggle.reader {
+  &.quarto-navigation-tool {
+    color: var(--atelier-sidebar-accent);
+  }
+
+  .quarto-reader-toggle-btn {
+    background-color: var(--atelier-sidebar-accent-soft);
+    border-radius: var(--bs-border-radius-sm);
+  }
+}
+
+.quarto-reader-toggle .quarto-reader-toggle-btn {
+  align-items: center;
+  justify-content: center;
+  min-width: 24px;
+  min-height: 24px;
+}
+
+// Quarto paints the bar of a notebook preview page in the brand colour, with
+// the Bootstrap class `bg-primary` or `text-bg-primary`. By design, Atelier
+// gives the bar the chrome surface and ink, as the navbar above it has. The ID
+// selector matches the two classes. The `!important` answers the one on each
+// utility.
+// On a narrow screen, the buttons of the bar go to a second row, instead of
+// past the edge of the screen. Quarto gives the bar a fixed height of 3em, so
+// the bar grows from that height to hold the second row.
+// Remove when: never.
+#quarto-embed-header {
+  background-color: var(--atelier-navbar-bg) !important;
+  color: var(--atelier-navbar-fg) !important;
+  border-bottom-color: var(--atelier-navbar-border);
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  height: auto;
+  min-height: 3em;
+  padding-block: 0.4rem;
+}
+
+// The title of that bar is an h6, which takes the heading ink and so reads
+// dark on a dark bar. It takes the ink of the bar.
+// Upstream: https://github.com/quarto-dev/quarto-cli/issues/15306
+// Remove when: the minimum Quarto version includes the fix.
+#quarto-embed-header h6 {
+  color: inherit;
+}
+
+// Quarto hides the image made for the other colour scheme but keeps its
+// lightbox link, which leaves an empty tab stop of 0 by 0 pixels. Hide the
+// link together with its image.
+// Upstream: https://github.com/quarto-dev/quarto-cli/issues/15170
+// Remove when: the minimum Quarto version includes the fix.
+body.quarto-light a.lightbox:has(> img.dark-content),
+body.quarto-dark a.lightbox:has(> img.light-content) {
+  display: none !important;
+}
+
+// Glightbox paints the backdrop at 0.7 black from a rule of the same weight, so the
+// selector is one element heavier.
+body .goverlay {
+  background: var(--atelier-overlay);
+}
+
+body:not(.glightbox-mobile) div.gslide div.gslide-description,
+body:not(.glightbox-mobile) div.gslide-description :is(.gslide-title, .gslide-desc) {
+  background-color: var(--atelier-bg);
+  color: var(--atelier-fg);
+}
+
+// Glightbox sizes an SVG with no intrinsic size to its own default, a small
+// box, and crops a tall one. Fit the image inside 90% of the viewport and keep
+// its ratio. The selector matches a file name that ends in `.svg`; it misses an
+// address with a query string and a data URI.
+// Related upstream: https://github.com/quarto-dev/quarto-cli/issues/10315
+// Remove when: Quarto sizes SVG images in the lightbox to the slide.
+.glightbox-container .gslide-image img[src$=".svg" i] {
+  width: min(90vw, calc(90vh * 4 / 3));
+  height: auto;
+  max-width: none;
+  // Glightbox sets its own max-height inline, so only `!important` wins.
+  max-height: 90vh !important;
+  object-fit: contain;
+}
+
+// Quarto shows the light or the dark logo image after the colour scheme of
+// the page. With `$atelier-chrome: dark` or `light`, the chrome keeps one
+// tone in both schemes, so the logo shows the image of that tone. Quarto
+// hides the other image with `!important`, so these rules need it too.
+// Remove when: never.
+@mixin atelier-chrome-logo($shown, $hidden) {
+  body:is(.quarto-light, .quarto-dark) :is(.navbar, #quarto-sidebar) img:is(.navbar-logo, .sidebar-logo).#{$hidden} {
+    display: none !important;
+  }
+
+  body:is(.quarto-light, .quarto-dark) .navbar img.navbar-logo.#{$shown} {
+    display: inline !important;
+  }
+
+  // Quarto hides the sidebar logo below the lg breakpoint (`d-none d-lg-inline`).
+  @include media-breakpoint-up(lg) {
+    body:is(.quarto-light, .quarto-dark) #quarto-sidebar img.sidebar-logo.#{$shown} {
+      display: inline !important;
+    }
+  }
+}
+
+@if $atelier-chrome == dark {
+  @include atelier-chrome-logo(dark-content, light-content);
+} @else if $atelier-chrome == light {
+  @include atelier-chrome-logo(light-content, dark-content);
+}

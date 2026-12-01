@@ -1,8 +1,152 @@
+/*-- scss:uses --*/
+
+// Quarto writes every uses section before the other layers, and its own files
+// load `sass:meta` under other names, so a namespace of our own avoids a clash.
+@use "sass:meta" as atelier-meta;
+@use "sass:color" as atelier-color;
+@use "sass:math" as atelier-math;
+
+/*-- scss:functions --*/
+
+// The dark palette of Atelier. It sits here, ahead of every defaults section,
+// so that `html/dark.scss` can read it before this file sets its defaults.
+$_atelier-dark-bg: #1b242e;
+$_atelier-dark-fg: #e8edf2;
+$_atelier-dark-accent: #7fa8c4;
+
+// $color with each channel rounded to a whole number, as the browser paints it.
+// Dart Sass keeps fractional channels, so a colour that reaches a ratio in Sass
+// can fall just under it once rendered.
+@function atelier-rendered($color) {
+  @return rgba(
+    atelier-math.round(atelier-color.channel($color, "red", $space: rgb)),
+    atelier-math.round(atelier-color.channel($color, "green", $space: rgb)),
+    atelier-math.round(atelier-color.channel($color, "blue", $space: rgb)),
+    atelier-color.alpha($color)
+  );
+}
+
+@function atelier-mix($color1, $color2, $weight) {
+  @return atelier-rendered(mix($color1, $color2, $weight));
+}
+
+@function atelier-toward($bg) {
+  @if tone($bg) == "light" {
+    @return #000;
+  }
+  @return #fff;
+}
+
+@function atelier-contrast-on-tint($color, $bg, $alpha) {
+  $toward: atelier-toward($bg);
+  @for $step from 0 through 100 {
+    $candidate: atelier-mix($toward, $color, $step * 1%);
+    @if quarto-contrast($candidate, atelier-mix($candidate, $bg, $alpha * 100%)) >= 4.5 {
+      @return $candidate;
+    }
+  }
+  @return $toward;
+}
+
+@function atelier-contrast-all($color, $bgs, $ratio) {
+  $toward: atelier-toward(nth($bgs, 1));
+  $painted-bgs: ();
+  @each $bg in $bgs {
+    $painted-bgs: append($painted-bgs, atelier-rendered($bg));
+  }
+  @for $step from 0 through 100 {
+    $candidate: atelier-mix($toward, $color, $step * 1%);
+    $passes: true;
+    @each $bg in $painted-bgs {
+      @if quarto-contrast($candidate, $bg) < $ratio {
+        $passes: false;
+      }
+    }
+    @if $passes {
+      @return $candidate;
+    }
+  }
+  @return $toward;
+}
+
+@function atelier-contrast($color, $bg, $ratio) {
+  @return atelier-contrast-all($color, ($bg,), $ratio);
+}
+
+// Quarto's `theme-contrast()` at AA, held at 4.5:1 once rendered: its result
+// passes in Sass, but can round to just under the ratio in the browser.
+// Upstream: https://github.com/quarto-dev/quarto-cli/issues/15298
+// Remove when: the minimum Quarto version includes the fix.
+@function atelier-theme-contrast($color, $bg) {
+  @return atelier-contrast(theme-contrast($color, $bg, "AA"), $bg, 4.5);
+}
+
+// The same, held on every background that the colour sits on.
+@function atelier-theme-contrast-all($color, $bgs) {
+  @return atelier-contrast-all(theme-contrast($color, nth($bgs, 1), "AA"), $bgs, 4.5);
+}
+
+@function atelier-on($fill, $bg, $fg, $ratio) {
+  $start: $bg;
+  @if quarto-contrast($fg, $fill) > quarto-contrast($bg, $fill) {
+    $start: $fg;
+  }
+  $toward: #000;
+  @if quarto-contrast(#fff, $fill) > quarto-contrast(#000, $fill) {
+    $toward: #fff;
+  }
+  $painted-fill: atelier-rendered($fill);
+  @for $step from 0 through 100 {
+    $candidate: atelier-mix($toward, $start, $step * 1%);
+    @if quarto-contrast($candidate, $painted-fill) >= $ratio {
+      @return $candidate;
+    }
+  }
+  @return $toward;
+}
+
+@function atelier-hue-border($hue, $bg) {
+  @return mix($hue, $bg, 60%);
+}
+
+@function atelier-hue-ink($hue, $fg, $bg, $ratio: 4.5) {
+  @return atelier-contrast(mix($hue, $fg, 62%), $bg, $ratio);
+}
+
 /*-- scss:defaults --*/
 
-// ===========================================================================
-// CHROME PALETTE
-// ===========================================================================
+// Quarto sets the Bootstrap colour names from `color.palette` only when the
+// brand also has `defaults.bootstrap` (see quarto-cli#11108 for the intended
+// mapping). Atelier sets the five names that colour the callouts for every
+// brand. $red and the others also feed the theme colours that Bootstrap
+// derives from them, such as $danger, so a palette name reaches those too.
+// Upstream: https://github.com/quarto-dev/quarto-cli/issues/15295
+// Remove when: the minimum Quarto version includes the fix.
+$blue: null !default;
+@if atelier-meta.variable-exists("brand-blue") {
+  $blue: $brand-blue !default;
+}
+
+$red: null !default;
+@if atelier-meta.variable-exists("brand-red") {
+  $red: $brand-red !default;
+}
+
+$orange: null !default;
+@if atelier-meta.variable-exists("brand-orange") {
+  $orange: $brand-orange !default;
+}
+
+$yellow: null !default;
+@if atelier-meta.variable-exists("brand-yellow") {
+  $yellow: $brand-yellow !default;
+}
+
+$green: null !default;
+@if atelier-meta.variable-exists("brand-green") {
+  $green: $brand-green !default;
+}
+
 // This file is listed before `brand` in the format's theme lists, which is
 // what lets it read the brand palette. Quarto emits user layer defaults in
 // reverse list order, so a file placed before brand has its defaults evaluated
@@ -10,9 +154,6 @@
 // and still ahead of every Quarto and Bootstrap `!default`. That is the only
 // point in the cascade where the chrome can be derived from the page and still
 // be handed to Quarto's own $navbar-*, $sidebar-*, and $footer-* variables.
-//
-// The chrome is the navbar, the page footer, and the sidebar: the bars that
-// frame the page rather than carry it.
 
 // How the chrome follows the colour scheme.
 //
@@ -27,11 +168,10 @@ $atelier-chrome: auto !default;
 }
 
 // The pinned palettes, each a background, a foreground, and an accent that
-// every other chrome colour is derived from. Only the palette matching
-// $atelier-chrome is used, so pinning light leaves the dark values inert.
-$atelier-chrome-dark-bg: #1b242e !default;
-$atelier-chrome-dark-fg: #e8edf2 !default;
-$atelier-chrome-dark-accent: #7fa8c4 !default;
+// every other chrome colour is derived from.
+$atelier-chrome-dark-bg: $_atelier-dark-bg !default;
+$atelier-chrome-dark-fg: $_atelier-dark-fg !default;
+$atelier-chrome-dark-accent: $_atelier-dark-accent !default;
 
 $atelier-chrome-light-bg: #eef1f5 !default;
 $atelier-chrome-light-fg: #1b242e !default;
@@ -40,64 +180,102 @@ $atelier-chrome-light-accent: #1f5f80 !default;
 // A project can drop `brand` from its theme list, in which case the page
 // variables are only defined in the Bootstrap layer that follows this one;
 // fall back to the Bootstrap defaults so `auto` still resolves.
-$atelier-chrome-page-bg: if(variable-exists(body-bg), $body-bg, #fff);
-$atelier-chrome-page-fg: if(variable-exists(body-color), $body-color, #212529);
-$atelier-chrome-page-accent: if(variable-exists(primary), $primary, #0d6efd);
+$atelier-chrome-page-bg: #fff;
+@if atelier-meta.variable-exists(body-bg) and $body-bg != null {
+  $atelier-chrome-page-bg: $body-bg;
+}
+$atelier-chrome-page-fg: #212529;
+@if atelier-meta.variable-exists(body-color) and $body-color != null {
+  $atelier-chrome-page-fg: $body-color;
+}
+$atelier-chrome-page-accent: #0d6efd;
+@if atelier-meta.variable-exists(primary) and $primary != null {
+  $atelier-chrome-page-accent: $primary;
+}
 
-// In `auto` the bar is a light tint of the page rather than the page colour
-// itself, so it still reads as a bar without a hard colour break, and the
-// mix resolves per bundle: a paler paper in the light one, a lifted slate in
-// the dark one.
-$atelier-chrome-bg: if(
-  $atelier-chrome == dark,
-  $atelier-chrome-dark-bg,
-  if(
-    $atelier-chrome == light,
-    $atelier-chrome-light-bg,
-    mix($atelier-chrome-page-bg, $atelier-chrome-page-fg, 94%)
-  )
-) !default;
+// Bootstrap paints a plain `pre` in `$body-emphasis-color`, which is black on
+// any page.
+$pre-color: $atelier-chrome-page-fg !default;
 
-// Both inks are run through Quarto's own `theme-contrast()`, which mixes a
-// colour towards black or white only until it clears the ratio asked of it and
-// returns it untouched otherwise. In `auto` that matters for the accent: a
-// brand primary is picked against the page, and the bar is a tint of the page,
-// so a primary sitting just above 4.5:1 on the page can fall under it here.
+// The radius and Mermaid tokens sit in this file because it is listed first, so its defaults are
+// evaluated after those of the project theme and of `brand`, which therefore
+// win.
+$border-radius: 0.5rem !default;
+$border-radius-sm: $border-radius * 0.75 !default;
+$border-radius-lg: $border-radius * 1.5 !default;
+
+// Quarto paints a Mermaid subgraph with `--mermaid-fg-color--lightest`, a
+// lightened text colour, which is a dark grey on a light page and white on a
+// dark one. Paint it from the page surface instead.
+// Upstream: https://github.com/quarto-dev/quarto-cli/issues/9178
+// Remove when: the minimum Quarto version includes the fix.
+$mermaid-fg-color--lightest: mix($atelier-chrome-page-bg, $atelier-chrome-page-fg, 92%) !default;
+
+$_atelier-chrome-bg-source: atelier-mix($atelier-chrome-page-bg, $atelier-chrome-page-fg, 94%);
+@if $atelier-chrome == dark {
+  $_atelier-chrome-bg-source: $atelier-chrome-dark-bg;
+} @else if $atelier-chrome == light {
+  $_atelier-chrome-bg-source: $atelier-chrome-light-bg;
+}
+$atelier-chrome-bg: $_atelier-chrome-bg-source !default;
+
 // Setting either variable in a project skips the correction, since a `!default`
 // assignment is not evaluated at all once the variable is set.
-$atelier-chrome-fg: theme-contrast(
-  if(
-    $atelier-chrome == dark,
-    $atelier-chrome-dark-fg,
-    if(
-      $atelier-chrome == light,
-      $atelier-chrome-light-fg,
-      $atelier-chrome-page-fg
-    )
-  ),
-  $atelier-chrome-bg,
-  "AA"
+$_atelier-chrome-fg-source: $atelier-chrome-page-fg;
+@if $atelier-chrome == dark {
+  $_atelier-chrome-fg-source: $atelier-chrome-dark-fg;
+} @else if $atelier-chrome == light {
+  $_atelier-chrome-fg-source: $atelier-chrome-light-fg;
+}
+$atelier-chrome-fg: atelier-theme-contrast(
+  $_atelier-chrome-fg-source,
+  $atelier-chrome-bg
 ) !default;
 
-$atelier-chrome-accent: theme-contrast(
-  if(
-    $atelier-chrome == dark,
-    $atelier-chrome-dark-accent,
-    if(
-      $atelier-chrome == light,
-      $atelier-chrome-light-accent,
-      $atelier-chrome-page-accent
-    )
-  ),
-  $atelier-chrome-bg,
-  "AA"
+// The surface of dropdown menus, a step from the bar towards the ink.
+$atelier-chrome-surface: atelier-mix($atelier-chrome-bg, $atelier-chrome-fg, 90%) !default;
+
+$atelier-chrome-accent-soft-alpha: 0.16 !default;
+$_atelier-chrome-accent-source: $atelier-chrome-page-accent;
+@if atelier-meta.variable-exists(atelier-chrome-accent) and $atelier-chrome-accent != null {
+  $_atelier-chrome-accent-source: $atelier-chrome-accent;
+} @else if $atelier-chrome == dark {
+  $_atelier-chrome-accent-source: $atelier-chrome-dark-accent;
+} @else if $atelier-chrome == light {
+  $_atelier-chrome-accent-source: $atelier-chrome-light-accent;
+}
+$atelier-chrome-accent: atelier-contrast-on-tint(
+  $_atelier-chrome-accent-source,
+  $atelier-chrome-surface,
+  $atelier-chrome-accent-soft-alpha
 ) !default;
 
-// Everything else follows from that triple, so a project re-points three
-// colours rather than eight.
-$atelier-chrome-surface: mix($atelier-chrome-bg, $atelier-chrome-fg, 90%) !default;
-$atelier-chrome-muted: mix($atelier-chrome-fg, $atelier-chrome-bg, 65%) !default;
-$atelier-chrome-accent-soft: rgba($atelier-chrome-accent, 0.16) !default;
+$atelier-chrome-muted: atelier-theme-contrast(
+  mix($atelier-chrome-fg, $atelier-chrome-bg, 65%),
+  $atelier-chrome-surface
+) !default;
+$atelier-chrome-accent-soft: rgba($atelier-chrome-accent, $atelier-chrome-accent-soft-alpha) !default;
+
+// The accent as a mark (a bar, a ring, a dot) needs 3:1 on the surface, not the
+// 4.5:1 of text, so it stays closer to the brand colour.
+$atelier-chrome-accent-mark: atelier-contrast(
+  $_atelier-chrome-accent-source,
+  $atelier-chrome-surface,
+  3
+) !default;
+
+$atelier-chrome-surface-strong: atelier-mix($atelier-chrome-bg, $atelier-chrome-fg, 80%) !default;
+$atelier-chrome-accent-fill: atelier-contrast-all(
+  $_atelier-chrome-accent-source,
+  ($atelier-chrome-bg, $atelier-chrome-surface-strong),
+  3
+) !default;
+$atelier-chrome-on-accent: atelier-on(
+  $atelier-chrome-accent-fill,
+  $atelier-chrome-bg,
+  $atelier-chrome-fg,
+  4.5
+) !default;
 
 // A hairline between two surfaces, which is what the bar edges and the section
 // dividers want.
@@ -108,9 +286,219 @@ $atelier-chrome-border: rgba($atelier-chrome-fg, 0.2) !default;
 // dark palette but only 2.4:1 on the light one.
 $atelier-chrome-control-border: rgba($atelier-chrome-fg, 0.55) !default;
 
-// ===========================================================================
-// QUARTO CHROME VARIABLES
-// ===========================================================================
+$atelier-workshop-bar-bg: $atelier-chrome-bg !default;
+$atelier-workshop-bar-fg: $atelier-chrome-fg !default;
+$atelier-workshop-bar-muted: $atelier-chrome-muted !default;
+$atelier-workshop-bar-surface: $atelier-chrome-surface !default;
+
+$atelier-workshop-bar-track: atelier-mix($atelier-workshop-bar-bg, $atelier-workshop-bar-fg, 80%) !default;
+$atelier-workshop-bar-accent: atelier-contrast-all(
+  $_atelier-chrome-accent-source,
+  ($atelier-workshop-bar-bg, $atelier-workshop-bar-track),
+  3
+) !default;
+$atelier-workshop-bar-on-accent: atelier-on(
+  $atelier-workshop-bar-accent,
+  $atelier-workshop-bar-bg,
+  $atelier-workshop-bar-fg,
+  4.5
+) !default;
+
+$atelier-workshop-bar-accent-text: $atelier-chrome-accent !default;
+$atelier-workshop-bar-border: $atelier-chrome-border !default;
+
+// Each ink is at least 4.5:1 on the terminal background, and the control
+// border is at least 3:1.
+$atelier-terminal-bg: #111418 !default;
+$atelier-terminal-fg: #e6e8eb !default;
+$atelier-terminal-muted: #aeb6bf !default;
+$atelier-terminal-border: #2a3037 !default;
+$atelier-terminal-control-border: #717a85 !default;
+$atelier-terminal-prompt: #7cc4a3 !default;
+$atelier-terminal-dot: #3a4048 !default;
+$atelier-terminal-highlight: #1e252c !default;
+
+$atelier-surface: atelier-mix($atelier-chrome-page-bg, $atelier-chrome-page-fg, 96%) !default;
+$atelier-surface-strong: atelier-mix($atelier-chrome-page-bg, $atelier-chrome-page-fg, 90%) !default;
+// The darkest surface that a link sits on without a heavier fill: a banner hero.
+$atelier-surface-banner: atelier-mix($atelier-chrome-page-bg, $atelier-chrome-page-fg, 95%) !default;
+
+// A hairline between two page surfaces.
+$atelier-border: atelier-mix($atelier-chrome-page-fg, $atelier-chrome-page-bg, 14%) !default;
+
+// The boundary of a boxed control, which WCAG 1.4.11 asks 3:1 of.
+$atelier-control-border: atelier-contrast(
+  mix($atelier-chrome-page-fg, $atelier-chrome-page-bg, 55%),
+  $atelier-chrome-page-bg,
+  3
+) !default;
+
+$atelier-accent-soft: atelier-mix($atelier-chrome-page-accent, $atelier-chrome-page-bg, 13%) !default;
+$atelier-accent-ink: atelier-contrast(
+  mix($atelier-chrome-page-accent, $atelier-chrome-page-fg, 72%),
+  $atelier-accent-soft,
+  4.5
+) !default;
+$atelier-accent-mark: atelier-contrast($atelier-chrome-page-accent, $atelier-chrome-page-bg, 3) !default;
+
+// The accent as text on the page needs 4.5:1, and as a filled control 3:1.
+$atelier-accent-text: atelier-contrast-all(
+  $atelier-chrome-page-accent,
+  ($atelier-chrome-page-bg, $atelier-surface, $atelier-surface-banner),
+  4.5
+) !default;
+$atelier-accent-fill: $atelier-accent-mark !default;
+$atelier-on-accent: atelier-on($atelier-accent-fill, $atelier-chrome-page-bg, $atelier-chrome-page-fg, 4.5) !default;
+
+$atelier-code-ink: atelier-contrast($atelier-accent-text, $atelier-surface-strong, 4.5) !default;
+
+// Quarto fades h3 to h6 to nine tenths of the heading ink. That is an opaque
+// mix here, so the ink is a colour the page can publish, held at 4.5:1.
+$_atelier-heading-source: $atelier-chrome-page-fg;
+@if atelier-meta.variable-exists(headings-color) {
+  @if type-of($headings-color) == color {
+    $_atelier-heading-source: $headings-color;
+  }
+}
+$atelier-heading: atelier-contrast(
+  mix($_atelier-heading-source, $atelier-chrome-page-bg, 90%),
+  $atelier-chrome-page-bg,
+  4.5
+) !default;
+
+// Bootstrap paints its rules (the h2 underline, table and card edges) from
+// $border-color and $table-border-color, and its form controls from
+// $input-border-color.
+$border-color: $atelier-border !default;
+$table-border-color: $atelier-border !default;
+$input-border-color: $atelier-control-border !default;
+
+// Shadows and overlays are black in both schemes; the alpha carries the weight.
+$atelier-shadow-color: rgba(#000, 0.45) !default;
+$atelier-overlay-color: rgba(#000, 0.6) !default;
+
+// The hover step moves the link a fifth towards the ink and is held at 4.5:1,
+// where Bootstrap's own shade falls under it on a deep colour in the dark
+// scheme.
+$link-color: $atelier-accent-text !default;
+$link-hover-color: atelier-contrast-all(
+  mix($atelier-chrome-page-fg, $link-color, 20%),
+  ($atelier-chrome-page-bg, $atelier-surface, $atelier-surface-banner),
+  4.5
+) !default;
+
+$atelier-code-accent-mark: atelier-contrast-all(
+  $atelier-chrome-page-accent,
+  (mix($atelier-chrome-page-bg, $atelier-chrome-page-fg, 95%), $atelier-accent-soft),
+  3
+) !default;
+
+// The website listing layer pins $text-muted to a fixed #6c757d ahead of this
+// file, which is under 4.5:1 on most pages.
+// Quarto's brand layer defines `$secondary` only when the brand sets the
+// colour, and this file is evaluated before the Bootstrap layer.
+// A `!default` would lose to that layer, so it is handed over by plain
+// assignment, like the chrome variables below; a project sets
+// $atelier-text-muted instead.
+$_atelier-text-muted-source: mix($atelier-chrome-page-fg, $atelier-chrome-page-bg, 65%);
+@if atelier-meta.variable-exists(secondary) {
+  $_atelier-text-muted-source: $secondary;
+}
+$atelier-text-muted: atelier-theme-contrast(
+  $_atelier-text-muted-source,
+  $atelier-surface-strong
+) !default;
+$text-muted: $atelier-text-muted;
+
+// Bootstrap paints the icon box of an input group (the listing filter and sort
+// icons) on a fixed light grey, and keeps the scheme ink on it, so the icon
+// disappears in the dark scheme. The box takes the strong surface and the muted
+// ink, which is held at 4.5:1 there.
+// Upstream: https://github.com/quarto-dev/quarto-cli/issues/15301
+// Remove when: the minimum Quarto version includes the fix.
+$input-group-addon-bg: $atelier-surface-strong !default;
+$input-group-addon-color: $atelier-text-muted !default;
+$input-group-addon-border-color: $atelier-control-border !default;
+
+$input-bg: $atelier-chrome-page-bg !default;
+$input-color: $atelier-chrome-page-fg !default;
+$input-placeholder-color: $atelier-text-muted !default;
+$form-check-input-bg: $atelier-chrome-page-bg !default;
+$form-check-input-border: 1px solid $atelier-control-border !default;
+$form-check-input-checked-color: $atelier-on-accent !default;
+$form-check-input-checked-bg-color: $atelier-accent-fill !default;
+$form-check-input-checked-border-color: $atelier-accent-fill !default;
+$form-check-input-indeterminate-color: $atelier-on-accent !default;
+$form-check-input-indeterminate-bg-color: $atelier-accent-fill !default;
+$form-check-input-indeterminate-border-color: $atelier-accent-fill !default;
+
+// Bootstrap paints a disabled field on a fixed light grey and keeps the scheme
+// ink on it, so in the dark scheme the light ink sits on a near-white field.
+// The field takes the quiet surface and the muted ink.
+// Upstream: https://github.com/quarto-dev/quarto-cli/issues/15301
+// Remove when: the minimum Quarto version includes the fix.
+$input-disabled-bg: $atelier-surface !default;
+$input-disabled-color: $atelier-text-muted !default;
+$input-disabled-border-color: $atelier-border !default;
+
+$card-bg: $atelier-chrome-page-bg !default;
+$card-color: $atelier-chrome-page-fg !default;
+$card-title-color: $atelier-chrome-page-fg !default;
+$card-border-color: $atelier-border !default;
+$card-cap-bg: $atelier-surface !default;
+
+$table-color: $atelier-chrome-page-fg !default;
+$table-bg: transparent !default;
+$table-striped-bg: $atelier-surface !default;
+$table-hover-bg: $atelier-surface !default;
+
+$dropdown-bg: $atelier-chrome-page-bg !default;
+$dropdown-color: $atelier-chrome-page-fg !default;
+$dropdown-border-color: $atelier-control-border !default;
+$dropdown-divider-bg: $atelier-border !default;
+$dropdown-link-color: $atelier-chrome-page-fg !default;
+$dropdown-link-hover-color: $atelier-accent-ink !default;
+$dropdown-link-hover-bg: $atelier-accent-soft !default;
+$dropdown-link-active-color: $atelier-accent-ink !default;
+$dropdown-link-active-bg: $atelier-accent-soft !default;
+$dropdown-link-disabled-color: $atelier-text-muted !default;
+$dropdown-header-color: $atelier-text-muted !default;
+
+// Bootstrap fills pagination boxes on hover, focus, and when disabled with
+// fixed light greys, so in the dark scheme the light ink sits on a near-white
+// box. The boxes stay on the page, with the control border, and the current
+// box is filled with the accent.
+// Upstream: https://github.com/quarto-dev/quarto-cli/issues/15301
+// Remove when: the minimum Quarto version includes the fix.
+$pagination-color: $atelier-chrome-page-fg !default;
+$pagination-bg: $atelier-chrome-page-bg !default;
+$pagination-border-color: $atelier-control-border !default;
+$pagination-hover-color: $atelier-accent-ink !default;
+$pagination-hover-bg: $atelier-chrome-page-bg !default;
+$pagination-hover-border-color: $atelier-accent-mark !default;
+$pagination-focus-color: $atelier-accent-ink !default;
+$pagination-focus-bg: $atelier-chrome-page-bg !default;
+$pagination-active-color: $atelier-on-accent !default;
+$pagination-active-bg: $atelier-accent-fill !default;
+$pagination-active-border-color: $atelier-accent-fill !default;
+$pagination-disabled-color: $atelier-text-muted !default;
+$pagination-disabled-bg: $atelier-chrome-page-bg !default;
+$pagination-disabled-border-color: $atelier-control-border !default;
+
+// Quarto's annotation markers and line band, which it spells "higlight".
+$code-annotation-higlight-color: $atelier-accent-fill !default;
+$code-annotation-higlight-bg: $atelier-accent-soft !default;
+
+// The title banner sits on the chrome surface unless a page sets its own
+// colours, which Quarto writes into the page and which win over these.
+$title-banner-bg: $atelier-chrome-bg !default;
+$title-banner-color: $atelier-chrome-fg !default;
+
+$toc-inactive-border: $atelier-border !default;
+// Quarto colours a hovered table of contents entry with this value and
+// `!important`. Its default, the link colour, has no contrast on a dark chrome.
+$toc-color: var(--atelier-toc-fg) !default;
+
 // Handing the palette to Quarto's own variables is what makes the parts this
 // theme cannot reach from CSS come out right: the collapsed navbar's toggler
 // icon and the reader-mode toggle are SVGs with the foreground baked into the
@@ -127,6 +515,8 @@ $navbar-hl: $atelier-chrome-accent;
 $navbar-hover-color: $atelier-chrome-accent;
 
 $sidebar-bg: $atelier-chrome-bg;
+
+$sidebar-glass-bg: $atelier-overlay-color !default;
 $sidebar-fg: $atelier-chrome-fg;
 
 $footer-bg: $atelier-chrome-bg;

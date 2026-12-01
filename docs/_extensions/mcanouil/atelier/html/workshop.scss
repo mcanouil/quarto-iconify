@@ -1,0 +1,735 @@
+/*-- scss:rules --*/
+
+$_atelier-bar-row-height: 50px;
+$_atelier-bar-track-height: 5px;
+$_atelier-bar-border-width: 1px;
+$_atelier-bar-one-line-height: $_atelier-bar-row-height + $_atelier-bar-track-height + $_atelier-bar-border-width;
+$_atelier-bar-height: var(--atelier-bar-height, #{$_atelier-bar-one-line-height});
+
+$_atelier-bar-navbar: "#quarto-header > nav.navbar";
+$_atelier-bar-current: "#quarto-sidebar .sidebar-link.active";
+$_atelier-bar-expected: "html:not(.atelier-workshop-unlisted) > body:not(.nav-fixed, :has(#{$_atelier-bar-navbar})) #quarto-content:has(#{$_atelier-bar-current})";
+$_atelier-bar-content: "#quarto-content:has(> .atelier-bar), #{$_atelier-bar-expected}";
+// `:has()` does not nest, so the root puts the navbar test on `html`.
+$_atelier-bar-root: "html:has(#quarto-content > .atelier-bar), html:not(.atelier-workshop-unlisted, :has(#{$_atelier-bar-navbar})):has(> body:not(.nav-fixed) #{$_atelier-bar-current})";
+
+.atelier-bar {
+  grid-column: screen-start / screen-end;
+  grid-row: bar-top / content-top;
+  z-index: 10;
+  border-bottom: $_atelier-bar-border-width solid var(--atelier-workshop-bar-border);
+  background-color: var(--atelier-workshop-bar-bg);
+  color: var(--atelier-workshop-bar-fg);
+
+  :is(a, button):focus-visible {
+    outline-color: var(--atelier-workshop-bar-accent-text);
+  }
+}
+
+// Quarto pads the top of every child of `#quarto-content` with an id selector.
+#quarto-content > .atelier-bar {
+  padding-top: 0;
+}
+
+// Quarto pads the sides of every `nav` in the header with an id selector.
+#quarto-header > .atelier-bar {
+  padding-inline: 0;
+}
+
+#{$_atelier-bar-content} {
+  grid-template-rows:
+    [bar-top] minmax(#{$_atelier-bar-one-line-height}, auto)
+    [content-top] minmax(max-content, 1fr)
+    [content-bottom] minmax(60px, max-content)
+    [page-bottom];
+}
+
+.atelier-bar-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+  min-height: $_atelier-bar-row-height;
+  padding: 0.5rem 1.1rem;
+}
+
+.atelier-bar-crumb {
+  margin: 0;
+  color: var(--atelier-workshop-bar-muted);
+  font-size: 0.85rem;
+
+  b {
+    color: var(--atelier-workshop-bar-fg);
+    font-weight: 650;
+  }
+}
+
+.atelier-bar-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-left: auto;
+  font-size: 0.82rem;
+
+  a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.15rem;
+    min-height: 28px;
+    padding: 0.25rem 0.6rem;
+    border: 1px solid currentColor;
+    border-radius: $border-radius-sm;
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .atelier-bar-next {
+    border-color: var(--atelier-workshop-bar-accent);
+    background-color: var(--atelier-workshop-bar-accent);
+    color: var(--atelier-workshop-bar-on-accent);
+    font-weight: 650;
+  }
+}
+
+.atelier-timer-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 32px;
+  min-height: 32px;
+  padding: 0 0.2rem 0 0.45rem;
+  border: 1px solid currentColor;
+  border-right: 0;
+  border-radius: 999px 0 0 999px;
+  background: none;
+  color: inherit;
+
+  &[aria-pressed="true"] {
+    background-color: var(--atelier-workshop-bar-surface);
+  }
+}
+
+.atelier-timer {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  margin-left: -0.5rem;
+  padding: 0 0.55rem 0 0.2rem;
+  border: 1px solid currentColor;
+  border-left: 0;
+  border-radius: 0 999px 999px 0;
+  font: 500 0.78rem / 1 var(--bs-font-monospace);
+  font-variant-numeric: tabular-nums;
+}
+
+#{$_atelier-bar-expected}:not(:has(> .atelier-bar))::before {
+  content: "";
+  grid-column: screen-start / screen-end;
+  grid-row: bar-top / content-top;
+  border-bottom: $_atelier-bar-border-width solid var(--atelier-workshop-bar-border);
+  background: linear-gradient(
+    to top,
+    var(--atelier-workshop-bar-track) $_atelier-bar-track-height,
+    var(--atelier-workshop-bar-bg) $_atelier-bar-track-height
+  );
+}
+
+#quarto-header > .atelier-bar-frame {
+  height: $_atelier-bar-one-line-height;
+  border-bottom: $_atelier-bar-border-width solid var(--atelier-workshop-bar-border);
+  background: linear-gradient(
+    to top,
+    var(--atelier-workshop-bar-track) $_atelier-bar-track-height,
+    var(--atelier-workshop-bar-bg) $_atelier-bar-track-height
+  );
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :is(#quarto-content, #quarto-header) > .atelier-bar :is(.atelier-bar-row, .atelier-bar-progress > span) {
+    animation: atelier-bar-fade 150ms ease-out;
+  }
+}
+
+.atelier-bar-progress {
+  height: $_atelier-bar-track-height;
+  background-color: var(--atelier-workshop-bar-track);
+
+  > span {
+    display: block;
+    height: 100%;
+    background-color: var(--atelier-workshop-bar-accent);
+  }
+}
+
+@include media-breakpoint-up(lg) {
+  #{$_atelier-bar-root} {
+    scroll-padding-top: $_atelier-bar-height;
+  }
+
+  #quarto-content > .atelier-bar,
+  #{$_atelier-bar-expected}::before {
+    grid-column: body-start / screen-end;
+  }
+
+  #quarto-content > .atelier-bar {
+    position: sticky;
+    top: 0;
+  }
+
+  #{$_atelier-bar-content} {
+    > #quarto-sidebar {
+      grid-row: bar-top / page-bottom;
+    }
+
+    // Quarto writes `top` and `max-height` inline on every `.sidebar`, so
+    // only `!important` puts the table of contents below the bar.
+    > #quarto-margin-sidebar {
+      top: $_atelier-bar-height !important;
+      max-height: calc(100vh - #{$_atelier-bar-height}) !important;
+    }
+  }
+}
+
+@include media-breakpoint-down(md) {
+  .atelier-bar-row {
+    flex-wrap: nowrap;
+  }
+
+  .atelier-bar-crumb {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  .atelier-bar-module {
+    display: none;
+  }
+
+  .atelier-bar-actions {
+    flex-wrap: nowrap;
+    flex-shrink: 0;
+
+    a {
+      padding-inline: 0.4rem;
+    }
+  }
+
+  .atelier-bar-label {
+    @include visually-hidden;
+  }
+}
+
+$_atelier-step-dot: 24px;
+$_atelier-step-inset: 0.3rem;
+$_atelier-step-pad: 0.4rem;
+$_atelier-step-gap: 0.7rem;
+$_atelier-step-centre: calc(#{$_atelier-step-pad} + #{$_atelier-step-dot * 0.5});
+
+.atelier-course-summary {
+  margin: 0 0.75rem 1rem;
+  padding: 0 0.4rem 1rem;
+  border-bottom: 1px solid var(--atelier-sidebar-border);
+
+  p {
+    margin: 0;
+    color: var(--atelier-sidebar-muted);
+    font-size: 0.82rem;
+  }
+}
+
+.atelier-course-progress {
+  height: 6px;
+  margin-top: 0.5rem;
+  overflow: hidden;
+  border-radius: 999px;
+  background-color: var(--atelier-sidebar-surface-strong);
+
+  > span {
+    display: block;
+    height: 100%;
+    background-color: var(--atelier-sidebar-accent-fill);
+  }
+}
+
+// Quarto pads the top of every block in the sidebar with `.sidebar.sidebar-navigation > *`.
+#quarto-sidebar > .atelier-stepper {
+  padding-top: 0;
+}
+
+#quarto-sidebar .atelier-stepper > ul > .atelier-step {
+  position: relative;
+  margin: 0;
+  padding: 0;
+
+  &:has(~ .atelier-step)::before {
+    content: "";
+    position: absolute;
+    top: $_atelier-step-centre;
+    bottom: calc(-1 * #{$_atelier-step-centre});
+    left: calc(#{$_atelier-step-inset} + #{$_atelier-step-dot * 0.5} - 1px);
+    width: 2px;
+    background-color: var(--atelier-sidebar-border);
+  }
+
+  > .sidebar-item-container > .sidebar-link {
+    display: flex;
+    align-items: flex-start;
+    gap: $_atelier-step-gap;
+    width: 100%;
+    padding: $_atelier-step-pad $_atelier-step-inset;
+    font-weight: 400;
+    text-align: start;
+
+    > .bi-chevron-right {
+      align-self: center;
+    }
+  }
+
+  body.docked & > .sidebar-item-container > a.sidebar-link:not(.active) {
+    color: var(--atelier-sidebar-fg);
+  }
+
+  > .sidebar-item-container > .sidebar-item-toggle:not(.sidebar-link) {
+    align-self: center;
+  }
+
+  &.atelier-step-current > .sidebar-item-container > .sidebar-link {
+    font-weight: 650;
+  }
+
+  > .sidebar-section {
+    padding-inline-start: calc(#{$_atelier-step-inset} + #{$_atelier-step-dot} + #{$_atelier-step-gap} - 0.6rem);
+  }
+}
+
+.atelier-step-dot {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: $_atelier-step-dot;
+  height: $_atelier-step-dot;
+  border: 2px solid var(--atelier-sidebar-control-border);
+  border-radius: 50%;
+  background-color: var(--atelier-sidebar-bg);
+  color: var(--atelier-sidebar-muted);
+  font: 600 0.72rem / 1 var(--bs-font-monospace);
+
+  .atelier-step-done & {
+    border-color: var(--atelier-sidebar-accent-fill);
+    background-color: var(--atelier-sidebar-accent-fill);
+    color: var(--atelier-sidebar-on-accent);
+  }
+
+  .atelier-step-current & {
+    box-shadow: 0 0 0 4px var(--atelier-sidebar-accent-soft);
+  }
+
+  .atelier-step-current:not(.atelier-step-done) & {
+    border-color: var(--atelier-sidebar-accent);
+    color: var(--atelier-sidebar-accent);
+  }
+}
+
+.atelier-step-label {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding-top: 0.1rem;
+}
+
+.atelier-step-time {
+  display: block;
+  color: var(--atelier-sidebar-muted);
+  font-size: 0.76rem;
+  font-weight: 400;
+
+  .sidebar-link.active & {
+    color: inherit;
+  }
+}
+
+// The progress-dot rules also apply to the clone in the toggle that Quarto adds
+// when content spans into the margin.
+:is(#quarto-margin-sidebar, .quarto-sidebar-toggle-contents) #TOC.atelier-toc-dots {
+  .atelier-toc-progress {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    margin: 0 0 0.9rem;
+    color: var(--atelier-toc-muted);
+    font-size: 0.8rem;
+  }
+
+  .atelier-ring {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background: conic-gradient(var(--atelier-toc-accent-fill) 0 var(--atelier-ring, 0%), var(--atelier-toc-surface-strong) 0);
+
+    &::after {
+      content: "";
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: var(--atelier-toc-bg);
+    }
+  }
+
+  li {
+    position: relative;
+  }
+
+  .nav-link {
+    position: relative;
+    padding: 0.3rem 0 0.3rem 1.4rem;
+
+    &::before {
+      content: "";
+      position: absolute;
+      top: 0.72rem;
+      left: 3px;
+      box-sizing: border-box;
+      width: 8px;
+      height: 8px;
+      border: 2px solid var(--atelier-toc-control-border);
+      border-radius: 50%;
+      background: var(--atelier-toc-bg);
+    }
+
+    &:not(.atelier-toc-tracked)::before {
+      content: none;
+    }
+
+    &.atelier-read {
+      color: var(--atelier-toc-fg);
+
+      &::before {
+        border-color: var(--atelier-toc-accent-fill);
+        background: var(--atelier-toc-accent-fill);
+      }
+    }
+
+    &.active {
+      font-weight: 650;
+
+      &::before {
+        border-color: var(--atelier-toc-accent-fill);
+        box-shadow: 0 0 0 3px var(--atelier-toc-accent-soft);
+      }
+    }
+  }
+
+  ul ul .nav-link {
+    padding-left: 2.4rem;
+    font-size: 0.8rem;
+
+    &::before {
+      top: 0.78rem;
+      left: 21px;
+      width: 6px;
+      height: 6px;
+      border-width: 1.5px;
+    }
+  }
+}
+
+#title-block-header {
+  &::before {
+    content: "";
+    float: right;
+    width: clamp(4.5rem, 14vw, 9rem);
+    aspect-ratio: 1;
+    pointer-events: none;
+    shape-outside: var(--atelier-motif);
+    shape-margin: 0.75rem;
+    mask-image: var(--atelier-motif);
+    mask-repeat: no-repeat;
+    mask-size: contain;
+    @if tone($body-bg) == "dark" {
+      background-color: var(--atelier-accent-ink);
+      opacity: 1;
+    } @else {
+      background-color: var(--atelier-accent-mark);
+      opacity: 0.85;
+    }
+
+    @media (forced-colors: active) {
+      display: none;
+    }
+  }
+}
+
+// A block with a border runs under a float, as only its lines wrap. A heading
+// or a rule with its own block formatting context sits beside the motif, so
+// its rule stays clear of it.
+main :is(h1, h2, h3, h4, h5, h6, hr) {
+  display: flow-root;
+}
+
+.atelier-closing {
+  margin-top: 3rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--atelier-border);
+
+  .atelier-closing-links ul {
+    padding-left: 0;
+    list-style: none;
+  }
+
+  .atelier-closing-copyright,
+  .atelier-closing-licence {
+    color: var(--atelier-muted);
+  }
+
+  .atelier-closing-copyright p {
+    margin-bottom: 0;
+  }
+}
+
+.atelier-prerequisites,
+.atelier-objectives,
+.atelier-checkpoint,
+.atelier-exercise,
+.atelier-answer {
+  margin: 1rem 0;
+  overflow: hidden;
+  border: 1px solid var(--atelier-border);
+  border-radius: var(--atelier-block-radius);
+  font-size: 0.9rem;
+}
+
+.atelier-block-head {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin: 0;
+  padding: 0.6rem 1rem;
+  font-size: 0.92rem;
+  font-weight: 650;
+}
+
+.atelier-block-time {
+  margin-left: auto;
+  padding: 0.3rem 0.5rem;
+  border: 1px solid currentcolor;
+  border-radius: 99px;
+  font-family: var(--bs-font-monospace);
+  font-size: 0.74rem;
+  font-weight: 500;
+  line-height: 1;
+}
+
+$_atelier-icon-check: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='black' stroke-linecap='round' stroke-linejoin='round' stroke-width='2.5' d='M3 8.5l3.2 3L13 4.5'/%3e%3c/svg%3e");
+
+.atelier-block-body {
+  padding: 0.8rem 1rem;
+
+  > :last-child {
+    margin-bottom: 0;
+  }
+
+  label {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    min-height: 24px;
+    margin: 0.25rem 0;
+  }
+
+  // The browser gives a form control its own text colour.
+  input[type="checkbox"] {
+    color: inherit;
+  }
+
+  input[data-atelier-objective] {
+    flex: none;
+    width: 18px;
+    height: 18px;
+    margin: 0;
+    border: 2px solid var(--atelier-control-border);
+    border-radius: $border-radius-sm;
+    background-color: var(--atelier-bg);
+    appearance: none;
+
+    &:checked {
+      border-color: var(--atelier-accent-fill);
+      background-color: var(--atelier-accent-fill);
+    }
+  }
+
+  .atelier-check {
+    display: none;
+    position: absolute;
+    top: 50%;
+    left: 0;
+    width: 18px;
+    height: 18px;
+    margin-top: -9px;
+    pointer-events: none;
+    @include atelier-icon-mask(
+      $_atelier-icon-check,
+      14px,
+      var(--atelier-on-accent),
+      $forced: null
+    );
+  }
+
+  input[data-atelier-objective]:checked + .atelier-check {
+    display: block;
+  }
+
+  // In forced colours the system draws the box and its tick.
+  @media (forced-colors: active) {
+    input[data-atelier-objective] {
+      appearance: auto;
+    }
+
+    input[data-atelier-objective]:checked + .atelier-check {
+      display: none;
+    }
+  }
+}
+
+.atelier-objectives > .atelier-block-head {
+  background: var(--atelier-accent-soft);
+  color: var(--atelier-accent-ink);
+}
+
+.atelier-exercise > .atelier-block-head {
+  background: var(--atelier-workshop-bar-bg);
+  color: var(--atelier-workshop-bar-fg);
+}
+
+.atelier-prerequisites > .atelier-block-head {
+  background: var(--atelier-surface-strong);
+  color: var(--atelier-fg);
+}
+
+.atelier-checkpoint {
+  border-left: var(--atelier-checkpoint-bar) solid atelier-callout-border($callout-color-tip);
+
+  > .atelier-block-head {
+    color: atelier-callout-ink($callout-color-tip);
+  }
+}
+
+.atelier-answer {
+  border-style: dashed;
+  border-color: var(--atelier-control-border);
+
+  > summary {
+    padding: 0.6rem 1rem;
+    font-weight: 600;
+    cursor: pointer;
+
+    &::marker {
+      color: var(--atelier-accent-ink);
+    }
+  }
+}
+
+// Code Window reads its surfaces from the two variables.
+html .code-with-filename.atelier-terminal {
+  --code-window-bg: var(--atelier-terminal-bg);
+  --code-window-title-bg: var(--atelier-terminal-bg);
+
+  color: var(--atelier-terminal-fg);
+  border-color: var(--atelier-terminal-border);
+
+  .code-with-filename-file {
+    color: var(--atelier-terminal-muted);
+    border-bottom-color: var(--atelier-terminal-border);
+
+    &::before {
+      content: "";
+      flex: none;
+      width: 9px;
+      height: 9px;
+      margin-right: 28px;
+      background: var(--atelier-terminal-dot);
+      border-radius: 50%;
+      box-shadow:
+        14px 0 0 var(--atelier-terminal-dot),
+        28px 0 0 var(--atelier-terminal-dot);
+    }
+  }
+
+  // Code Window sets the label of a generated name in small caps. Its
+  // post-render filter marks that window `code-window-auto`.
+  &.code-window-auto .code-with-filename-file pre {
+    text-align: start;
+
+    strong {
+      font-size: inherit;
+      text-transform: none;
+    }
+  }
+
+  .code-with-filename-lines {
+    color: var(--atelier-terminal-muted);
+    background-color: var(--atelier-terminal-bg);
+    border-color: var(--atelier-terminal-border);
+  }
+
+  .code-copy-outer-scaffold > .code-copy-button {
+    color: var(--atelier-terminal-fg);
+    background-color: transparent;
+    border-color: var(--atelier-terminal-control-border);
+
+    &:is(:hover, :focus-visible) {
+      border-color: var(--atelier-terminal-fg);
+    }
+  }
+}
+
+html pre.sourceCode.atelier-terminal {
+  color: var(--atelier-terminal-fg);
+  background-color: var(--atelier-terminal-bg);
+
+  code > span {
+    color: var(--atelier-terminal-muted);
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+
+  code > span:is(.atelier-prompt-line, .atelier-command-line) {
+    color: var(--atelier-terminal-fg);
+  }
+
+  code > span.atelier-prompt-line {
+
+    // The empty alternative text keeps the prompt out of the accessible text.
+    // A browser without alternative text reads the first declaration.
+    &::before {
+      content: "$ ";
+      content: "$ " / "";
+      color: var(--atelier-terminal-prompt);
+      user-select: none;
+    }
+  }
+
+  // A token class can set its own background, such as `.al` or `.er`, which
+  // would paint a light box on the dark ground.
+  code span span {
+    color: inherit;
+    background-color: transparent;
+  }
+
+  code > span.atelier-line-highlight {
+    background-color: var(--atelier-terminal-highlight);
+    box-shadow: inset 3px 0 0 var(--atelier-terminal-prompt);
+  }
+}
+
+html pre.numberSource.atelier-terminal code > span.atelier-line-highlight {
+  background-image: linear-gradient(var(--atelier-terminal-prompt), var(--atelier-terminal-prompt));
+  box-shadow: none;
+}
