@@ -13,13 +13,12 @@
 --- fills those gaps and nothing else. The canonical link is Quarto's own
 --- `canonical-url`, which the format turns on.
 
---- Extension name constant
 local EXTENSION_NAME = 'atelier'
 
---- Load modules
 local str = require(quarto.utils.resolve_path('_vendor/quarto-lua-modules/string.lua'):gsub('%.lua$', ''))
 local log = require(quarto.utils.resolve_path('_vendor/quarto-lua-modules/logging.lua'):gsub('%.lua$', ''))
 local meta_mod = require(quarto.utils.resolve_path('_vendor/quarto-lua-modules/metadata.lua'):gsub('%.lua$', ''))
+local palette = require(quarto.utils.resolve_path('palette.lua'):gsub('%.lua$', ''))
 
 --- Link tags built from the configured paths, in head order.
 --- `option` names the `extensions.atelier` key that supplies the `href`;
@@ -34,10 +33,6 @@ local ICON_LINKS = {
 --- Colour schemes carrying a `theme-color` tag, in head order.
 --- @type string[]
 local THEME_COLOUR_SCHEMES = { 'light', 'dark' }
-
---- Brand colour that paints the page background, and so the browser UI tint.
---- @type string
-local BRAND_BACKGROUND_COLOUR = 'background'
 
 --- Name of the page Quarto renders for missing paths. It is served from any
 --- URL depth, so it must not claim a URL of its own.
@@ -95,15 +90,20 @@ local function served_path(relative_output)
 end
 
 --- Build the `og:url` for the page.
---- Uses `extensions.atelier.site-url`, because Quarto keeps the `website`
---- block out of the metadata it hands to Lua filters. Anchor the two together
---- in `_quarto.yml` so the URL is written once, and so this matches the
---- canonical link Quarto builds from `website.site-url`.
+--- Uses `extensions.atelier.site-url` when it is set, and else `website.site-url`
+--- from the project metadata, because Quarto keeps the `website` block out of
+--- the metadata of a filter. Both give the URL that Quarto builds the canonical
+--- link from.
 --- @param meta table The document metadata
 --- @param relative_output string The output path relative to the project root
---- @return string|nil The absolute URL, or nil when `site-url` is unset
+--- @return string|nil The absolute URL, or nil when no `site-url` is set
 local function page_url(meta, relative_output)
   local site_url = meta_mod.get_metadata_value(meta, EXTENSION_NAME, 'site-url')
+  if str.is_empty(site_url) then
+    local project = meta_mod.get_project_metadata()
+    local website = project and project.website
+    site_url = type(website) == 'table' and website['site-url'] or nil
+  end
   if str.is_empty(site_url) then
     return nil
   end
@@ -164,39 +164,37 @@ local function icon_tags(config)
 end
 
 --- The browser UI tint for one colour scheme.
---- Falls back to the brand background of that mode, which is the colour Quarto
---- compiles into `$body-bg` for the matching theme bundle, and so the colour
---- the page is actually painted with. A configured value wins per scheme.
+--- A configured value wins per scheme. Otherwise the tint is the background
+--- that the page of that scheme is painted with. A preset that pins the page
+--- dark paints both schemes with the dark bundle.
 --- @param config table|nil The `extensions.atelier` configuration table
 --- @param scheme string The colour scheme, `light` or `dark`
---- @return string|nil The colour, or nil when neither source supplies one
+--- @return string|nil The colour, or nil when no source supplies one
 local function theme_colour(config, scheme)
   local colours = config and config['theme-color']
   local configured = colours and colours[scheme] and str.stringify(colours[scheme])
   if not str.is_empty(configured) then
     return configured
   end
-  if quarto.brand.has_mode(scheme) then
-    return quarto.brand.get_color_css(scheme, BRAND_BACKGROUND_COLOUR)
-  end
-  return nil
+  return palette.page_background(palette.painted_scheme(scheme))
 end
 
---- Collect the `theme-color` tags for the page.
+--- Collect the `theme-color` tags for the page. A Reveal.js deck has one
+--- scheme, so it gets one tag, with no media query.
 --- @param config table|nil The `extensions.atelier` configuration table
+--- @param meta table The document metadata
 --- @return table<integer, string>
-local function theme_colour_tags(config)
+local function theme_colour_tags(config, meta)
+  local deck = quarto.doc.is_format('revealjs')
+  local schemes = deck and { palette.document_scheme(meta) } or THEME_COLOUR_SCHEMES
   local tags = {}
-  for _, scheme in ipairs(THEME_COLOUR_SCHEMES) do
+  for _, scheme in ipairs(schemes) do
     local colour = theme_colour(config, scheme)
     if not str.is_empty(colour) then
+      local media = deck and '' or string.format(' media="(prefers-color-scheme: %s)"', scheme)
       table.insert(
         tags,
-        string.format(
-          '<meta name="theme-color" content="%s" media="(prefers-color-scheme: %s)">',
-          str.escape_attribute(colour),
-          scheme
-        )
+        string.format('<meta name="theme-color" content="%s"%s>', str.escape_attribute(colour), media)
       )
     end
   end
@@ -219,6 +217,9 @@ local function social_metadata(meta)
   end
 
   local config = meta_mod.get_extension_config(meta, EXTENSION_NAME)
+  -- Quarto's website.open-graph does not emit og:type, so this filter adds it.
+  -- Upstream: https://github.com/quarto-dev/quarto-cli/issues/14306
+  -- Remove when: the minimum Quarto version includes the fix.
   local tags = { '<meta property="og:type" content="website">' }
 
   if not is_not_found_page(relative_output) then
@@ -231,7 +232,7 @@ local function social_metadata(meta)
     end
   end
 
-  for _, tag in ipairs(theme_colour_tags(config)) do
+  for _, tag in ipairs(theme_colour_tags(config, meta)) do
     table.insert(tags, tag)
   end
 

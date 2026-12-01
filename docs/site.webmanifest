@@ -1,0 +1,21 @@
+{
+  "name": "Iconify",
+  "description": "Use Iconify icons in HTML-based Quarto documents (over 200,000 open source vector icons).",
+  "lang": "en-GB",
+  "icons": [
+    {
+      "src": "/quarto-iconify/assets/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/quarto-iconify/assets/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ],
+  "theme_color": "#101216",
+  "background_color": "#101216",
+  "display": "standalone",
+  "start_url": "/quarto-iconify/"
+}

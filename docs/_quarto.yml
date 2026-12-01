@@ -19,10 +19,6 @@ project:
 website:
   title: "Iconify"
   description: "A Quarto shortcode for Iconify icons: over two hundred thousand of them, in HTML and Typst."
-  # No trailing slash: Quarto builds the social image URL by concatenating this
-  # with the image path, without normalising.
-  # quarto-dev/quarto-cli#15053 normalises this join. Drop this note once the
-  # minimum Quarto version is the first release after 1.11.6.
   site-url: &site-url https://m.canouil.dev/quarto-iconify
   repo-url: https://github.com/mcanouil/quarto-iconify
   open-graph:
@@ -86,26 +82,36 @@ website:
     right: |
       Licence: [MIT](https://github.com/mcanouil/quarto-iconify?tab=MIT-1-ov-file#readme).
 
-brand: _extensions/mcanouil/pastel/brand.yml
+# Sets `extensions.atelier.version`, the version atelier shows beside the site
+# title. _scripts/pre-render.sh writes the file from the extension manifest or
+# from CITATION.cff, and _scripts/post-render.sh removes it. Quarto re-reads the
+# configuration after pre-render, and a missing file is skipped, so a render
+# with no version source still works.
+metadata-files:
+  - _atelier-version.yml
+  # Icons and the manifest, which only an extension site has.
+  - _icons.yml
+
+# The preset and any colours live in _brand.yml, which the scaffold writes
+# beside this file.
+brand: _brand.yml
 
 format:
   # Configure the extension format by name. Declaring `html` would replace
   # `atelier-html` rather than configure it, silently dropping the theme, the
   # bundled scripts, and the social-metadata filter.
   atelier-html:
+    # assets/theme.scss stays last, so a repository can still override an accent.
+    # The terminal preset is dark in both bundles, so both lists are needed.
     theme:
       light:
         - brand
-        - _extensions/mcanouil/pastel/pastel.scss
         - assets/theme.scss
       dark:
         - brand
-        - _extensions/mcanouil/pastel/pastel.scss
         - assets/theme.scss
 
 filters:
-  - code-window
-  - gitlink
   # Fills the `.schema-table` divs on the reference page from the extension
   # _schema.yml, so the options and their defaults are documented from the file
   # the extension itself reads. This is a filter rather than a pre-render step
