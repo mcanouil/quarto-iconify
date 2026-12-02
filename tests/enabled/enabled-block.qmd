@@ -1,0 +1,7 @@
+---
+title: "Enabled, block"
+---
+
+{{< iconify mdi:home >}}
+
+{{< quarto >}}

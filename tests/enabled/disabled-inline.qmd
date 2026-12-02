@@ -1,0 +1,8 @@
+---
+title: "Disabled, inline"
+extensions:
+  iconify:
+    enabled: false
+---
+
+Home {{< iconify mdi:home >}} and {{< quarto >}} inline.

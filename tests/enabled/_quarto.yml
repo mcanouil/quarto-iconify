@@ -1,0 +1,8 @@
+project:
+  type: default
+  output-dir: _site
+  render:
+    - enabled-block.qmd
+    - enabled-inline.qmd
+    - disabled-block.qmd
+    - disabled-inline.qmd

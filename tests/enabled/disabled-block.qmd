@@ -1,0 +1,10 @@
+---
+title: "Disabled, block"
+extensions:
+  iconify:
+    enabled: false
+---
+
+{{< iconify mdi:home >}}
+
+{{< quarto >}}
