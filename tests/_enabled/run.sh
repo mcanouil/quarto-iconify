@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Render the fixtures and check the `enabled` switch of the iconify shortcodes.
-# Run from any directory: bash tests/enabled/run.sh
+# Run from any directory: bash tests/_enabled/run.sh
 set -euo pipefail
 
 cd "$(dirname "${BASH_SOURCE[0]}")"
