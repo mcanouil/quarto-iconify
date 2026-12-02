@@ -838,6 +838,51 @@ local function new_switch(checker)
   end
 end
 
+--- Read the handler names that `guard` leaves ungated.
+--- @param checker Checker The checker of the extension
+--- @param options table|nil The options given to `guard`
+--- @return table<string, boolean> ungated The names, as a set
+local function read_ungated(checker, options)
+  local function misuse(message)
+    checker:_report('misuse', message)
+    checker:_settle()
+  end
+
+  local ungated = {}
+  if options == nil then
+    return ungated
+  end
+  if type(options) ~= 'table' then
+    misuse('schema-check: `guard` was given options of type ' .. type(options) .. ', not a table')
+    return ungated
+  end
+  if options.ungated == nil then
+    return ungated
+  end
+  if type(options.ungated) ~= 'table' then
+    misuse('schema-check: `guard` was given `ungated` of type '
+      .. type(options.ungated) .. ', not a list of handler names')
+    return ungated
+  end
+  local keys, items = 0, 0
+  for _ in pairs(options.ungated) do keys = keys + 1 end
+  for _ in ipairs(options.ungated) do items = items + 1 end
+  if keys ~= items then
+    misuse('schema-check: `guard` was given `ungated` with keys outside a list, not a list of handler names')
+    return ungated
+  end
+  for position, name in ipairs(options.ungated) do
+    if type(name) == 'string' then
+      ungated[name] = true
+    else
+      misuse(string.format(
+        'schema-check: `guard` was given a %s at position %d of `ungated`, not a handler name',
+        type(name), position))
+    end
+  end
+  return ungated
+end
+
 --- Wrap the filter tables of an entry point so they run only when the
 --- extension is switched on for the document.
 ---
@@ -858,11 +903,22 @@ end
 --- empty list, so only the options table is returned.
 --- An entry of the list that is not a table is reported as `misuse` and
 --- skipped, and the other entries are still wrapped.
+---
+--- `options.ungated` names handlers, such as `'Meta'`, that run whatever the
+--- switch says, in every table. Use it for setup that stays on when the
+--- extension is off.
+--- An ungated `Meta` runs after the other handlers of its own table, so put it
+--- in a table ahead of the handlers that read its setup.
+--- Options that are not a table, an `ungated` value that is not a list, or an
+--- entry of `ungated` that is not a string is reported as `misuse` and ignored.
+--- A name that no filter table defines as a handler is reported as `misuse`.
 --- @param checker Checker The checker of the extension
 --- @param filters table[] The filter tables of the entry point, in order
+--- @param options table|nil `{ ungated = string[] }`, the handlers left ungated
 --- @return table[] guarded The options table, then the wrapped tables
 --- @usage return schema_check.guard(checker, { { Div = Div } })
-function M.guard(checker, filters)
+--- @usage return schema_check.guard(checker, { { Meta = Meta }, { Div = Div } }, { ungated = { 'Meta' } })
+function M.guard(checker, filters, options)
   require_checker(checker, 'guard')
   if type(filters) ~= 'table' then
     checker:_report('misuse', 'schema-check: `guard` was given a '
@@ -876,6 +932,8 @@ function M.guard(checker, filters)
     filters = { filters }
   end
 
+  local ungated = read_ungated(checker, options)
+  local matched = {}
   local switch = new_switch(checker)
   -- The handler is called in tail position, so every value it returns, such
   -- as the `false` of a topdown walk, reaches Pandoc.
@@ -905,10 +963,30 @@ function M.guard(checker, filters)
     else
       local copy = {}
       for key, value in pairs(filter) do
-        copy[key] = type(value) == 'function' and gate(value) or value
+        if type(value) ~= 'function' then
+          copy[key] = value
+        elseif ungated[key] then
+          copy[key] = value
+          matched[key] = true
+        else
+          copy[key] = gate(value)
+        end
       end
       guarded[#guarded + 1] = copy
     end
+  end
+
+  local unmatched = {}
+  for name in pairs(ungated) do
+    if not matched[name] then
+      unmatched[#unmatched + 1] = name
+    end
+  end
+  table.sort(unmatched)
+  for _, name in ipairs(unmatched) do
+    checker:_report('misuse', 'schema-check: `guard` was given `' .. name
+      .. '` in `ungated`, which no filter table defines as a handler')
+    checker:_settle()
   end
   return guarded
 end
