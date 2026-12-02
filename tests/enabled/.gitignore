@@ -1,0 +1,5 @@
+/.quarto/
+/_extensions/
+/_site/
+
+**/*.quarto_ipynb
