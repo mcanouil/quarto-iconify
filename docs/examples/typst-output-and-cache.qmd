@@ -11,6 +11,10 @@ The [Reference](../reference.qmd#typst-output) lists every option and its defaul
 This site renders HTML only, so nothing on this page exercises the cache.
 The icons in the tables are the HTML rendering of the same shortcodes.
 
+The picture below is a page of a Typst PDF with the same kind of icons, drawn by the extension.
+
+![A Typst PDF page with the heart icon in black, then in firebrick red with `style` and with `color`](../assets/gallery/iconify-typst-3.png){fig-alt="A Typst PDF page with a table of the heart icon: black by default, then firebrick red with style and with the color attribute." width="468" height="605" loading="lazy"}
+
 ## What the extension writes
 
 ```markdown

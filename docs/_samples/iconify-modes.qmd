@@ -1,0 +1,19 @@
+---
+title: "Rendering modes"
+format:
+  html:
+    output-file: iconify-modes.html
+    format-links: false
+    toc: false
+---
+
+The `mode` attribute picks how the web component paints an icon.
+The default and `mode=svg` draw an `svg` element, `mode=style` and `mode=mask` follow the text colour, and `mode=bg` paints a background image.
+
+| Source | Renders as |
+| --- | --- |
+| `{{{< iconify mdi:home size="2x" mode=svg style="color: firebrick;" >}}}` | {{< iconify mdi:home size="2x" mode=svg style="color: firebrick;" >}} |
+| `{{{< iconify mdi:home size="2x" mode=style style="color: firebrick;" >}}}` | {{< iconify mdi:home size="2x" mode=style style="color: firebrick;" >}} |
+| `{{{< iconify mdi:home size="2x" mode=mask style="color: firebrick;" >}}}` | {{< iconify mdi:home size="2x" mode=mask style="color: firebrick;" >}} |
+| `{{{< iconify mdi:home size="2x" mode=bg style="color: firebrick;" >}}}` | {{< iconify mdi:home size="2x" mode=bg style="color: firebrick;" >}} |
+| `{{{< iconify twemoji:rocket size="2x" mode=bg >}}}` | {{< iconify twemoji:rocket size="2x" mode=bg >}} |
