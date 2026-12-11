@@ -10,6 +10,7 @@ page-layout: full
 title-block-style: none
 toc: false
 anchor-sections: false
+lightbox: auto
 ---
 
 ::: {.atelier-landing}
@@ -57,6 +58,40 @@ Install it from your editor with [Quarto Wizard](https://m.canouil.dev/quarto-wi
 :::
 
 :::
+
+:::
+
+:::
+
+## See it in each format
+
+The same page, drawn by the shortcode in HTML and in Typst.
+HTML draws each icon with a web component that follows the text colour.
+Typst places a cached SVG that is black unless `color` or `style` says otherwise.
+
+::: {.panel-tabset}
+
+## HTML
+
+::: {layout-ncol=3}
+
+![Light scheme](assets/gallery/iconify-html-light.png){group="html" fig-alt="A web page headed Icons in a document, with a table of source shortcodes beside the rocket, home and Quarto icons they draw, in the light scheme." width="1280" height="800" loading="lazy"}
+
+![Dark scheme](assets/gallery/iconify-html-dark.png){group="html" fig-alt="The same page in the dark scheme, with the icons drawn in the light text colour on a dark background." width="1280" height="800" loading="lazy"}
+
+![Rendering modes](assets/gallery/iconify-html-modes.png){group="html" fig-alt="A table of the same home icon in the svg, style, mask and background modes, each set to firebrick red, with the background mode left black." width="1280" height="800" loading="lazy"}
+
+:::
+
+## Typst
+
+::: {layout-ncol=3}
+
+![Names and sizes](assets/gallery/iconify-typst-1.png){group="typst" fig-alt="A Typst PDF page with two tables: icons named by set and name, and the home icon at three sizes." width="935" height="1210" loading="lazy"}
+
+![Rotation and flipping](assets/gallery/iconify-typst-2.png){group="typst" fig-alt="A Typst PDF page with a table showing an arrow icon upright, rotated 90 degrees and flipped vertically." width="935" height="1210" loading="lazy"}
+
+![Colour](assets/gallery/iconify-typst-3.png){group="typst" fig-alt="A Typst PDF page with a table of the heart icon: black by default, then firebrick red with style and with the color attribute." width="935" height="1210" loading="lazy"}
 
 :::
 

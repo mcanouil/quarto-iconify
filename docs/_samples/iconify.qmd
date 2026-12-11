@@ -1,0 +1,54 @@
+---
+title: "Icons in a document"
+format:
+  html:
+    theme:
+      light: cosmo
+      dark: darkly
+    respect-user-color-scheme: true
+    format-links: false
+    toc: false
+  typst:
+    output-file: iconify-typst.pdf
+---
+
+## Naming an icon
+
+Name the set and the icon, either way round.
+
+| Source | Renders as |
+| --- | --- |
+| `{{{< iconify octicon:rocket-16 >}}}` | {{< iconify octicon:rocket-16 >}} |
+| `{{{< iconify octicon rocket-16 >}}}` | {{< iconify octicon rocket-16 >}} |
+| `{{{< iconify mdi:home >}}}` | {{< iconify mdi:home >}} |
+| `{{{< iconify simple-icons:quarto >}}}` | {{< iconify simple-icons:quarto >}} |
+
+## Size
+
+| Source | Renders as |
+| --- | --- |
+| `{{{< iconify mdi:home >}}}` | {{< iconify mdi:home >}} |
+| `{{{< iconify mdi:home size="2x" >}}}` | {{< iconify mdi:home size="2x" >}} |
+| `{{{< iconify mdi:home size="3em" >}}}` | {{< iconify mdi:home size="3em" >}} |
+
+{{< pagebreak >}}
+
+## Rotation and flipping
+
+| Source | Renders as |
+| --- | --- |
+| `{{{< iconify mdi:arrow-up size="2x" >}}}` | {{< iconify mdi:arrow-up size="2x" >}} |
+| `{{{< iconify mdi:arrow-up size="2x" rotate="90deg" >}}}` | {{< iconify mdi:arrow-up size="2x" rotate="90deg" >}} |
+| `{{{< iconify mdi:arrow-up size="2x" flip=vertical >}}}` | {{< iconify mdi:arrow-up size="2x" flip=vertical >}} |
+
+{{< pagebreak >}}
+
+## Colour
+
+An icon takes the colour of the text, unless `color` or `style` says otherwise.
+
+| Source | Renders as |
+| --- | --- |
+| `{{{< iconify mdi:heart size="2x" >}}}` | {{< iconify mdi:heart size="2x" >}} |
+| `{{{< iconify mdi:heart size="2x" style="color: firebrick;" >}}}` | {{< iconify mdi:heart size="2x" style="color: firebrick;" >}} |
+| `{{{< iconify mdi:heart size="2x" color=firebrick >}}}` | {{< iconify mdi:heart size="2x" color=firebrick >}} |
