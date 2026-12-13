@@ -10,6 +10,7 @@ page-layout: full
 title-block-style: none
 toc: false
 anchor-sections: false
+lightbox: auto
 ---
 
 ::: {.atelier-landing}
@@ -57,6 +58,40 @@ Install it from your editor with [Quarto Wizard](https://m.canouil.dev/quarto-wi
 :::
 
 :::
+
+:::
+
+:::
+
+## HTML and Typst output
+
+The same page, drawn by the shortcode in HTML and in Typst.
+HTML draws each icon with a web component that follows the text colour.
+Typst places a cached SVG that is black unless `color` or `style` says otherwise.
+
+::: {.panel-tabset}
+
+## HTML
+
+::: {layout-ncol=3}
+
+![Icon names, light scheme](assets/gallery/iconify-html-light.png){group="html" fig-alt="A web page headed Icons in a document, in the light scheme, with a table of four shortcodes beside the icons they draw: an octicon rocket named two ways, the mdi home and the Quarto logo from simple-icons." width="860" height="540" loading="lazy"}
+
+![Colour, dark scheme](assets/gallery/iconify-html-dark.png){group="html" fig-alt="The Colour section of the same page in the dark scheme: the plain heart takes the white text colour, the heart with a firebrick style is red, and the heart with the Typst-only color attribute stays white." width="860" height="475" loading="lazy"}
+
+![Rendering modes](assets/gallery/iconify-html-modes.png){group="html" fig-alt="A page headed Rendering modes with a table of the mdi home icon styled firebrick in the svg, style, mask and bg modes: red in the first three and black in bg, then a full-colour Twemoji rocket in bg mode." width="860" height="660" loading="lazy"}
+
+:::
+
+## Typst
+
+::: {layout-ncol=3}
+
+![Names and sizes](assets/gallery/iconify-typst-1.png){group="typst" fig-alt="The first page of a Typst PDF headed Icons in a document, with two tables: the rocket, home and Quarto icons named by set and name, and the home icon at its default size, at 2x and at 3em." width="935" height="690" loading="lazy"}
+
+![Rotation and flipping](assets/gallery/iconify-typst-2.png){group="typst" fig-alt="A Typst table headed Rotation and flipping, with an arrow pointing up by default, right when rotated 90 degrees, and down when flipped vertically." width="935" height="252" loading="lazy"}
+
+![Colour](assets/gallery/iconify-typst-3.png){group="typst" fig-alt="A Typst table headed Colour, with the heart icon black by default, then firebrick red with a style attribute and with the color attribute." width="935" height="283" loading="lazy"}
 
 :::
 

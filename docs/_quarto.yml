@@ -112,6 +112,11 @@ format:
         - assets/theme.scss
 
 filters:
+  # Runs the filter of the project copy that sync-extension.sh writes. Its
+  # shortcodes replace the bundled ones, and atelier skips its bundled iconify
+  # filter only when the copy is named here, so both halves come from the same
+  # copy.
+  - local/iconify
   # Fills the `.schema-table` divs on the reference page from the extension
   # _schema.yml, so the options and their defaults are documented from the file
   # the extension itself reads. This is a filter rather than a pre-render step

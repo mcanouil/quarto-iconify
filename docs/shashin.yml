@@ -1,0 +1,42 @@
+version: 1
+root: ..
+build: _samples
+output: assets/gallery
+base-path: "/quarto-iconify"
+inputs:
+  - _samples
+  - ../_extensions/iconify
+  - _scripts/capture.sh
+  - _scripts/render-samples.sh
+  - _scripts/sync-extension.sh
+shots:
+  - name: iconify-html-light
+    source: _output/iconify.html
+    kind: html
+    viewport: {width: 860, height: 540}
+  - name: iconify-html-dark
+    source: _output/iconify.html
+    kind: html
+    scheme: dark
+    viewport: {width: 860, height: 475}
+    steps:
+      - scroll: 2000
+  - name: iconify-html-modes
+    source: _output/iconify-modes.html
+    kind: html
+    viewport: {width: 860, height: 660}
+  - name: iconify-typst-1
+    source: _output/iconify-typst.pdf
+    kind: pdf
+    target: "1"
+    trim: {margin: 24, footer: 150}
+  - name: iconify-typst-2
+    source: _output/iconify-typst.pdf
+    kind: pdf
+    target: "2"
+    trim: {margin: 24, footer: 150}
+  - name: iconify-typst-3
+    source: _output/iconify-typst.pdf
+    kind: pdf
+    target: "3"
+    trim: {margin: 24, footer: 150}
