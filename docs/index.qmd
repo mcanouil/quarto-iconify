@@ -63,7 +63,7 @@ Install it from your editor with [Quarto Wizard](https://m.canouil.dev/quarto-wi
 
 :::
 
-## See it in each format
+## HTML and Typst output
 
 The same page, drawn by the shortcode in HTML and in Typst.
 HTML draws each icon with a web component that follows the text colour.
