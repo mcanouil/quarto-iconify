@@ -45,7 +45,8 @@ Name the set and the icon, either way round.
 
 ## Colour
 
-An icon takes the colour of the text, unless `color` or `style` says otherwise.
+An icon takes the colour of the text, unless `style` sets one.
+`color` sets it in Typst only.
 
 | Source | Renders as |
 | --- | --- |
