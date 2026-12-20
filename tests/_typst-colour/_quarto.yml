@@ -1,0 +1,8 @@
+project:
+  type: default
+  output-dir: _site
+  render:
+    - body.qmd
+    - heading.qmd
+    - link.qmd
+    - explicit.qmd
