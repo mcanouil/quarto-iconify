@@ -350,33 +350,25 @@ function M.render(opts)
   end
 
   --- @type string
-  local image
+  local source = '"' .. str.escape_typst_string(typst_path) .. '"'
   if opts.follow_text then
     -- The SVG paints with `currentColor`, which Typst draws black. Read the
     -- file and swap in the text fill, so the icon takes the colour of the text
     -- around it (body, link or heading). `text.fill` needs a `context`, and
     -- only a plain colour has a hex value; a gradient or a tiling falls back
     -- to black, as the unmodified SVG would.
-    image = 'image(bytes(read("' .. str.escape_typst_string(typst_path) ..
-        '").replace("currentColor", if type(text.fill) == color { text.fill.to-hex() } else { "#000000" })), format: "svg", height: ' ..
-        height .. alt_arg .. ')'
-    if opts.inline then
-      return pandoc.RawInline('typst', '#context box(baseline: 0.125em, ' .. image .. ')')
-    end
-    return pandoc.RawInline('typst', '#context ' .. image)
+    source = 'bytes(read(' .. source .. ').replace("currentColor", ' ..
+        'if type(text.fill) == color { text.fill.to-hex() } else { "#000000" })), ' ..
+        'format: "svg"'
   end
 
   --- @type string
-  local image_args = '"' .. str.escape_typst_string(typst_path) ..
-      '", height: ' .. height .. alt_arg
-
-  --- @type string
-  local code
+  local image = 'image(' .. source .. ', height: ' .. height .. alt_arg .. ')'
   if opts.inline then
-    code = '#box(baseline: 0.125em, image(' .. image_args .. '))'
-  else
-    code = '#image(' .. image_args .. ')'
+    image = 'box(baseline: 0.125em, ' .. image .. ')'
   end
+  --- @type string
+  local code = (opts.follow_text and '#context ' or '#') .. image
   return pandoc.RawInline('typst', code)
 end
 
