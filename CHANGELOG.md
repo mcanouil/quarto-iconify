@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 4.3.1 (2026-12-21)
+
 - fix: Draw icons in Typst output in the colour of the surrounding text, so they show on a dark page and in links and headings. An explicit `color` still wins.
 
 ## 4.3.0 (2026-12-02)
