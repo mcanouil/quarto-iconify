@@ -1,0 +1,14 @@
+---
+format:
+  typst:
+    keep-typ: true
+    papersize: a6
+    include-in-header:
+      text: |
+        #set page(fill: rgb("#101010"), margin: 1cm)
+        #set text(fill: rgb("#ffcc00"))
+        #show link: set text(fill: rgb("#ffcc00"))
+        #show heading: set text(fill: rgb("#ffcc00"))
+---
+
+[{{< iconify octicon:check size=5em >}}](https://example.com)

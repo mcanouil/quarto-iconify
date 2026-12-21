@@ -67,7 +67,7 @@ Install it from your editor with [Quarto Wizard](https://m.canouil.dev/quarto-wi
 
 The same page, drawn by the shortcode in HTML and in Typst.
 HTML draws each icon with a web component that follows the text colour.
-Typst places a cached SVG that is black unless `color` or `style` says otherwise.
+Typst places a cached SVG that takes the colour of the text around it, unless `color` or `style` says otherwise.
 
 ::: {.panel-tabset}
 
