@@ -12,6 +12,3 @@ CITATION.cff
 
 # The test framework and the cases it runs against this extension.
 tests
-
-# Fixtures that only the check on Quarto 2 renders.
-_q2
