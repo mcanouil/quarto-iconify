@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 4.3.2 (2026-12-23)
+
 - fix: A call that writes nothing, such as one in Word or one whose icon cannot be fetched for Typst, no longer shows `?lua-shortcode` on Quarto 2.
 
 ## 4.3.1 (2026-12-21)
