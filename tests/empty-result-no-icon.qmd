@@ -1,0 +1,15 @@
+---
+title: "A call with no icon"
+format: html
+_quarto:
+  tests:
+    html:
+      shouldError: true
+      printsMessage:
+        level: ERROR
+        regex: "set-or-icon"
+---
+
+{{< iconify >}}
+
+before {{< iconify >}} after

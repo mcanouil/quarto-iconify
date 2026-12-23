@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- fix: A call that writes nothing, such as one in Word or one whose icon cannot be fetched for Typst, no longer shows `?lua-shortcode` on Quarto 2.
+
 ## 4.3.1 (2026-12-21)
 
 - fix: Draw icons in Typst output in the colour of the surrounding text, so they show on a dark page and in links and headings. An explicit `color` still wins.

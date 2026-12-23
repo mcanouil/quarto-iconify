@@ -1,0 +1,31 @@
+---
+title: "Calls that give an empty result"
+format:
+  docx: default
+  typst:
+    keep-typ: true
+_quarto:
+  tests:
+    docx:
+      noErrors: true
+      ensureDocxRegexMatches:
+        - ["before( |<[^>]*>)+after"]
+        - ["\\?iconify"]
+    typst:
+      noErrors: true
+      ensureTypstFileRegexMatches:
+        - ["before +after"]
+        - ["\\?iconify"]
+---
+
+## Format with no icons
+
+{{< iconify mark-github >}}
+
+before {{< iconify mark-github >}} after
+
+## Unknown icon and no fallback
+
+{{< iconify octicon:no-such-icon-anywhere >}}
+
+before {{< iconify octicon:no-such-icon-anywhere >}} after
