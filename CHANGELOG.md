@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- fix: Remove a symbolic link from the release archive, because some installers refuse an archive that holds one.
+
 ## 4.3.2 (2026-12-23)
 
 - fix: A call that writes nothing, such as one in Word or one whose icon cannot be fetched for Typst, no longer shows `?lua-shortcode` on Quarto 2.
