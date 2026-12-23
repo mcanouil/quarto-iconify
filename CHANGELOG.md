@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 4.3.3 (2026-12-23)
+
 - fix: Remove a symbolic link from the release archive, because some installers refuse an archive that holds one.
 
 ## 4.3.2 (2026-12-23)
