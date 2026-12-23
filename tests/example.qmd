@@ -1,0 +1,15 @@
+---
+# The runner renders `example.qmd` by itself only when `tests/` holds no document.
+title: "The example document"
+format:
+  html: default
+  typst: default
+_quarto:
+  tests:
+    html:
+      noErrors: true
+    typst:
+      noErrors: true
+---
+
+{{< include ../example.qmd >}}

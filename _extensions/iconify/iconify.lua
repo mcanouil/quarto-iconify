@@ -377,7 +377,7 @@ end
 --- @param decorative boolean Whether the icon is marked decorative
 --- @param kwargs table<string, any> Key-value options for the icon
 --- @param meta table<string, any> Document metadata
---- @return any Pandoc RawInline (Typst), Str (fallback) or Null
+--- @return any Pandoc RawInline (Typst), Str (fallback) or an empty table
 local function render_typst(icon, set, default_label, decorative, kwargs, meta)
   --- @type string
   local size_raw = resolve_size_value(get_iconify_options('size', kwargs, meta))
@@ -458,7 +458,7 @@ end
 --- @param args table<integer, any> Icon arguments (icon set and name)
 --- @param kwargs table<string, any> Key-value options for the icon
 --- @param meta table<string, any> Document metadata
---- @return any Pandoc RawInline for HTML or Pandoc Null for other formats
+--- @return any Pandoc RawInline for HTML or an empty table for other formats
 local function render_icon(args, kwargs, meta)
 
   -- Checked before the format gate below, so a call with no icon is handled
@@ -468,7 +468,7 @@ local function render_icon(args, kwargs, meta)
   -- The schema check has reported this to the author; there is nothing to add
   -- here beyond not reading a first argument that is not there.
   if #args == 0 or str.is_empty(str.stringify(args[1])) then
-    return pandoc.Null()
+    return {}
   end
 
   -- HTML (excluding epub which will not host the Web Component) renders the
@@ -479,7 +479,7 @@ local function render_icon(args, kwargs, meta)
   --- @type boolean
   local is_typst = quarto.doc.is_format('typst')
   if not is_html and not is_typst then
-    return pandoc.Null()
+    return {}
   end
 
   --- @type string
@@ -658,7 +658,7 @@ end
 --- @param args table<integer, any> Icon arguments (icon set and name)
 --- @param kwargs table<string, any> Key-value options for the icon
 --- @param meta table<string, any> Document metadata
---- @return any Pandoc RawInline for HTML or Pandoc Null for other formats
+--- @return any Pandoc RawInline for HTML or an empty table for other formats
 local function iconify(args, kwargs, meta)
   args = recover_kwargs(args, kwargs)
   checker:call('iconify', args, kwargs)
@@ -669,7 +669,7 @@ end
 --- @param args table<integer, any> Icon arguments (the icon is a preset, so these are read only for attributes a metadata field left unparsed)
 --- @param kwargs table<string, any>|nil Key-value options that might override default styling
 --- @param meta table<string, any> Document metadata
---- @return any Pandoc RawInline for HTML or Pandoc Null for other formats
+--- @return any Pandoc RawInline for HTML or an empty table for other formats
 local function iconify_quarto(args, kwargs, meta)
   --- @type table<integer, string>
   local quarto_args = { 'simple-icons:quarto' }

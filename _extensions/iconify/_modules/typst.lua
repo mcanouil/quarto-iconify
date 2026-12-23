@@ -321,7 +321,7 @@ end
 --- Render an icon as a Typst `#image`, fetching/caching as needed.
 --- @param opts table Fields: set, icon, query, size_value, inline, alt,
 ---   fallback, options, follow_text (draw `currentColor` in the text fill).
---- @return any Pandoc RawInline (Typst), Str (fallback), or Null
+--- @return any Pandoc RawInline (Typst), Str (fallback), or an empty table
 function M.render(opts)
   local typst_path = M.ensure_cached(opts.set, opts.icon, opts.query, opts.options)
   if typst_path == nil then
@@ -334,7 +334,7 @@ function M.render(opts)
     if not str.is_empty(opts.fallback) then
       return pandoc.Str(opts.fallback)
     end
-    return pandoc.Null()
+    return {}
   end
 
   --- @type string
