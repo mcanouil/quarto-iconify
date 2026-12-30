@@ -118,7 +118,7 @@ extensions:
 
 A later build then renders with no network at all.
 The `.used` files need not be committed.
-An entry that arrives with no stamp is stamped again on the next render, and is never pruned by that render.
+An icon that arrives with no `.used` file is drawn from the cache, and is never pruned.
 
 ## Keeping the cache bounded
 
@@ -133,6 +133,10 @@ The extension prunes the cache once per render.
 It first removes each entry unused for longer than the age limit.
 It then removes the least recently used entries until the count fits.
 An entry drawn during the last few minutes is never removed, so a render can never delete the icons it is placing.
+
+The extension removes only files that it wrote.
+Such a file has a name in the form shown above, and a `.used` file beside it.
+Your own files in the same directory stay, and they do not count towards the number of entries.
 
 `0` turns either limit off.
 The [Reference](../reference.qmd#typst-output) gives the value each limit takes when you set neither.

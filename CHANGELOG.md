@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- fix: Keep your own SVG files in the Typst cache folder, because the cleanup now removes only the files that the extension wrote. (#124)
+- fix: Try a failed icon download once for each render, with one warning for each icon, and give `curl` a time limit. (#124)
+
 ## 4.3.3 (2026-12-23)
 
 - fix: Remove a symbolic link from the release archive, because some installers refuse an archive that holds one.
