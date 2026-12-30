@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- feat: Add the `embed` option, which puts the SVG of each icon in the HTML page during the render, so that visitors send no request to the Iconify API. The default does not change.
+- feat: Add the `embed` option, which puts the SVG of each icon in the HTML page during the render, so that visitors send no request to the Iconify API. The default does not change. (#128)
 - fix: Put each preload file in the page as data, so its text can no longer run as a script, and leave out a file that is not valid JSON with a warning. (#127)
 - fix: Show preloaded icons without a request to the Iconify API, because the icon component did not see the preload data. (#127)
 
