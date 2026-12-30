@@ -117,7 +117,8 @@ Preloading needs the filter to be active, not the shortcode alone.
 The named collections are then available without the CDN.
 
 Unlike every other option, `preload` is read from `extensions.iconify` only, with no top-level fallback.
-A file that cannot be read, or whose content does not begin with `{`, is skipped with a warning and the remaining files still load.
+A file that cannot be read, that does not begin with `{`, or that is not valid JSON, is skipped with a warning and the remaining files still load.
+The page gives the text of each file to `JSON.parse`, so nothing in a file runs as a script.
 
 ## Typst output
 

@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- fix: Put each preload file in the page as data, so its text can no longer run as a script, and leave out a file that is not valid JSON with a warning.
+- fix: Show preloaded icons without a request to the Iconify API, because the icon component did not see the preload data.
+
 ## 4.3.4 (2026-12-30)
 
 - fix: Keep your own SVG files in the Typst cache folder, because the cleanup now removes only the files that the extension wrote. (#124)
