@@ -139,7 +139,8 @@ See the [Reference](reference.qmd) for every option, and the [Examples](examples
 HTML formats that run JavaScript, and Typst.
 EPUB and every other format render nothing.
 
-In HTML the icon is a web component fetched from the Iconify CDN, with a local fallback.
+In HTML the icon is a web component that asks the Iconify API for its SVG when a visitor opens the page.
+Set `embed: true` to put the SVG in the page during the render instead, so that visitors make [no request](reference.qmd#requests-to-the-iconify-api).
 For Typst the SVG is retrieved once and cached, so a build repeats without the network; the [Reference](reference.qmd#typst-output) covers the cache.
 
 ## Links

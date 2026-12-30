@@ -136,7 +136,17 @@ extensions:
 
 The fallback is shown when the name is wrong, the CDN is unreachable, or the reader is offline.
 
-Preloading avoids the question entirely, and needs the filter as well as the shortcode:
+Embedding avoids the question, because the page then holds the SVG of each icon:
+
+```yaml
+extensions:
+  iconify:
+    embed: true
+```
+
+The [Reference](reference.qmd#requests-to-the-iconify-api) covers what changes in the page.
+
+Preloading keeps the icon component, and needs the filter as well as the shortcode:
 
 ```yaml
 filters:

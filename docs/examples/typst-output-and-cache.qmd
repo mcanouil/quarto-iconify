@@ -90,6 +90,7 @@ extensions:
     typst-cache: assets/icons
 ```
 
+HTML output uses the same directory for the icons that [`embed`](../reference.qmd#requests-to-the-iconify-api) puts in the page.
 The directory is read relative to the project root.
 A `..` segment is dropped rather than followed, so the cache cannot be written outside the project.
 
@@ -102,6 +103,7 @@ assets/icons/mdi-home-5895ac3a.svg.used
 
 The `.used` file beside each icon records when that icon was last drawn.
 The hash covers the colour, the flip, and the rotation, so each variant of an icon is a separate file.
+For an embedded icon in HTML, it also covers `width` and `height`.
 Asking for `mdi:home` and for `mdi:home` in firebrick therefore leaves two files behind.
 
 ## Committing the cache

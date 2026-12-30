@@ -1,0 +1,26 @@
+/* Icons that `embed` puts in the page. Same box as the iconify-icon component. */
+
+.iconify-embed {
+  display: inline-block;
+}
+
+.iconify-embed-inline {
+  vertical-align: -0.125em;
+}
+
+.iconify-embed > svg {
+  display: block;
+  margin: auto;
+}
+
+.iconify-embed > svg:not([width]) {
+  width: inherit;
+}
+
+.iconify-embed > svg:not([height]) {
+  height: inherit;
+}
+
+.iconify-embed-definition {
+  position: absolute;
+}
