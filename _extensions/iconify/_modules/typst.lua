@@ -30,6 +30,16 @@ local API_BASE = 'https://api.iconify.design/'
 --- Grace window (seconds) during which a recently-used entry is never evicted
 --- by the count cap, protecting icons an in-flight render is relying on.
 local GRACE_SECONDS = 300
+--- Time limit (seconds) of one `curl` download.
+local CURL_MAX_SECONDS = 5
+
+--- Addresses that could not be downloaded, so that each one is tried once for
+--- each render.
+--- @type table<string, boolean>
+local failed_urls = {}
+--- Icons that already have a warning.
+--- @type table<string, boolean>
+local warned_icons = {}
 
 --- Units that Typst's `image` height/width accept. CSS units such as `px`,
 --- `rem`, `ex` and the viewport units are intentionally excluded.
@@ -277,9 +287,14 @@ local function valid_svg(data)
 end
 
 --- Fetch an SVG, preferring Pandoc's mediabag and falling back to curl.
+--- `curl` runs with an argument list, so no shell reads the address.
 --- @param url string
 --- @return string|nil The SVG content, or nil on failure
 local function fetch_svg(url)
+  if failed_urls[url] then
+    return nil
+  end
+
   local ok, _, data = pcall(function()
     return pandoc.mediabag.fetch(url)
   end)
@@ -287,15 +302,14 @@ local function fetch_svg(url)
     return data
   end
 
-  local handle = io.popen("curl -fsSL '" .. url:gsub("'", "'\\''") .. "' 2>/dev/null")
-  if handle then
-    local out = handle:read('*a')
-    handle:close()
-    if valid_svg(out) then
-      return out
-    end
+  local piped, out = pcall(pandoc.pipe, 'curl', {
+    '-fsL', '--globoff', '--max-time', tostring(CURL_MAX_SECONDS), '--', url
+  }, '')
+  if piped and valid_svg(out) then
+    return out
   end
 
+  failed_urls[url] = true
   return nil
 end
 
@@ -359,12 +373,15 @@ end
 function M.render(opts)
   local typst_path = M.ensure_cached(opts.set, opts.icon, opts.query, opts.options)
   if typst_path == nil then
-    log.log_warning(
-      EXTENSION_NAME,
-      'Could not retrieve icon "' .. opts.set .. ':' .. opts.icon ..
-      '" for Typst output' ..
-      (str.is_empty(opts.fallback) and '.' or '; using fallback.')
-    )
+    local id = opts.set .. ':' .. opts.icon
+    if not warned_icons[id] then
+      warned_icons[id] = true
+      log.log_warning(
+        EXTENSION_NAME,
+        'Could not retrieve icon "' .. id .. '" for Typst output' ..
+        (str.is_empty(opts.fallback) and '.' or '; using fallback.')
+      )
+    end
     if not str.is_empty(opts.fallback) then
       return pandoc.Str(opts.fallback)
     end
