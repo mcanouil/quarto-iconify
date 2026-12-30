@@ -231,29 +231,64 @@ end
 -- ESCAPE UTILITIES
 -- ============================================================================
 
---- Escape special LaTeX characters in text.
+--- What LaTeX must read to print each special character.
+--- @type table<string, string>
+local LATEX_ESCAPES = {
+  ['\\'] = '\\textbackslash{}',
+  ['{'] = '\\{',
+  ['}'] = '\\}',
+  ['$'] = '\\$',
+  ['&'] = '\\&',
+  ['%'] = '\\%',
+  ['#'] = '\\#',
+  ['_'] = '\\_',
+  ['^'] = '\\textasciicircum{}',
+  ['~'] = '\\textasciitilde{}',
+  ['<'] = '\\textless{}',
+  ['>'] = '\\textgreater{}',
+  ['|'] = '\\textbar{}',
+  ['`'] = '\\textasciigrave{}',
+  ["'"] = '\\textquotesingle{}',
+  ['['] = '{[}',
+  [']'] = '{]}',
+}
+
+--- Characters that a font joins into another one when two follow each other:
+--- `--` prints a dash, and `,,` and `<<` print quotation marks.
+--- @type table<string, boolean>
+local LATEX_JOINED = { ['-'] = true, [','] = true, ['<'] = true, ['>'] = true }
+
+--- Escape text for LaTeX, so that it prints as it is.
+--- It is one pass, because a replacement holds characters that are special too.
+--- A straight double quote stays as it is, because `\textquotedbl` stops the
+--- render in the OT1 encoding. XeLaTeX and LuaLaTeX print it as a curly quote
+--- in a font that is not monospaced.
 --- @param text string The text to escape
 --- @return string The escaped text safe for LaTeX
+--- @usage local safe = M.escape_latex([[C:\tmp]]) -- returns "C:\textbackslash{}tmp"
 function M.escape_latex(text)
-  text = string.gsub(text, '\\', '\\textbackslash{}')
-  text = string.gsub(text, '%{', '\\{')
-  text = string.gsub(text, '%}', '\\}')
-  text = string.gsub(text, '%$', '\\$')
-  text = string.gsub(text, '%&', '\\&')
-  text = string.gsub(text, '%%', '\\%%')
-  text = string.gsub(text, '%#', '\\#')
-  text = string.gsub(text, '%^', '\\textasciicircum{}')
-  text = string.gsub(text, '%_', '\\_')
-  text = string.gsub(text, '~', '\\textasciitilde{}')
-  return text
+  return (string.gsub(text, "()([\\{}$&%%#_^~<>|`'%[%],-])", function(position, character)
+    local escaped = LATEX_ESCAPES[character] or character
+    if LATEX_JOINED[character] and string.sub(text, position + 1, position + 1) == character then
+      -- LuaLaTeX joins the two characters over an empty group, but not over `\/`.
+      return escaped .. '\\/'
+    end
+    return escaped
+  end))
 end
 
---- Escape special Typst characters in text.
+--- Escape text for Typst markup, so that it prints as it is.
+--- Each character that has a meaning in some place of the markup gets a
+--- backslash in every place. The result is thus safe at the start of a line,
+--- after a code expression such as `#text(..)[..]`, and beside another escaped
+--- text. Quotes stay straight, `--` stays two hyphens, and an address does not
+--- become a link.
+--- Whitespace does not change, so Typst reads an empty line as a new paragraph.
 --- @param text string The text to escape
 --- @return string The escaped text safe for Typst
+--- @usage local safe = M.escape_typst('#1 -- "a"') -- returns [[\#1 \-\- \"a\"]]
 function M.escape_typst(text)
-  text = string.gsub(text, '%#', '\\#')
-  return text
+  return (string.gsub(text, "[\\#$*_`<@%[%]~\"'=+/.:;(-]", '\\%0'))
 end
 
 --- Escape characters for Typst string literals (inside `"..."`).
@@ -269,25 +304,66 @@ function M.escape_typst_string(text)
     :gsub('\t', '\\t'))
 end
 
+--- What a JavaScript or JSON string must hold in place of each character that
+--- is not safe in an inline `<script>`. HTML reads `</script` and `<!--` there,
+--- and older JavaScript ends a string at U+2028 and U+2029.
+--- @type table<string, string>
+local SCRIPT_ESCAPES = {
+  ['<'] = '\\u003c',
+  ['>'] = '\\u003e',
+  ['&'] = '\\u0026',
+  ['\u{2028}'] = '\\u2028',
+  ['\u{2029}'] = '\\u2029',
+}
+
+--- Escape the characters that are not safe in an inline `<script>`.
+--- @param code string JavaScript or JSON that holds them only inside its strings
+--- @return string
+local function escape_script(code)
+  return (code:gsub('[<>&]', SCRIPT_ESCAPES):gsub('\xE2\x80[\xA8\xA9]', SCRIPT_ESCAPES))
+end
+
 --- Escape characters for JavaScript string literals (inside `"..."` or `'...'`).
---- Handles backslash, both quote styles, newlines, carriage returns, tabs,
---- form feeds, and the `</` sequence so payloads cannot break out of a
---- surrounding inline `<script>` block.
+--- The text cannot end the literal, and it cannot end or hide the `<script>`
+--- element around it.
 --- @param text string|nil The text to escape
 --- @return string The escaped text safe for JavaScript string literals
 --- @usage local safe = M.escape_js_string([[a "b" </script>]])
 function M.escape_js_string(text)
   if text == nil then return '' end
   if type(text) ~= 'string' then text = tostring(text) end
-  return (text
+  return escape_script(text
     :gsub('\\', '\\\\')
     :gsub('"', '\\"')
     :gsub("'", "\\'")
     :gsub('\n', '\\n')
     :gsub('\r', '\\r')
     :gsub('\t', '\\t')
-    :gsub('\f', '\\f')
-    :gsub('</', '<\\/'))
+    :gsub('\f', '\\f'))
+end
+
+--- Encode a Lua value as JSON that is safe inside a `<script>` element.
+--- The JSON holds no `<`, `>` or `&`, so no text in it can end the element or
+--- start a comment. `JSON.parse` gives the same data as without the escapes.
+---
+--- A string gives a JSON string, which is a JavaScript string literal too, with
+--- its quotes.
+---
+--- The encoder is `quarto.json` in a filter or a shortcode, and `pandoc.json` in
+--- `quarto pandoc lua`. Each one sorts the keys. An empty table is `[]` on
+--- Quarto 1 and `{}` on Quarto 2, so the script that reads it must accept both.
+--- Quarto 1 keeps 14 digits of a number. A Pandoc element gives a different
+--- result on each engine, so give its text with `stringify`.
+--- @param value any A string, a number, a boolean, nil, or a table of these
+--- @return string The JSON, without the `<script>` element
+--- @usage local json = M.json_for_script({ label = '</script>' }) -- returns [[{"label":"\u003c/script\u003e"}]]
+function M.json_for_script(value)
+  local json = quarto and quarto.json or pandoc.json
+  local encoded = json.encode(value)
+  if type(encoded) ~= 'string' then
+    error('json_for_script cannot encode a value of type ' .. type(value))
+  end
+  return escape_script(encoded)
 end
 
 --- Escape special Lua pattern characters for use in string.gsub.
