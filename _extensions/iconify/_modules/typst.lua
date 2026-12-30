@@ -12,6 +12,10 @@
 --- cleanup is lock-free yet concurrency-safe: it only ever removes entries
 --- whose `.used` stamp is older than the threshold, and every in-flight render
 --- re-stamps the icons it uses so a concurrent sweep never selects them.
+---
+--- The cache directory can also hold files of the author. A file without a
+--- stamp is not ours: it is never stamped, counted or removed. The stamp is
+--- written before the entry, so each entry that this module writes has one.
 
 local M = {}
 
@@ -205,10 +209,39 @@ local function stamp_path(fspath)
 end
 
 --- Record the current time as the last-used stamp for a cache entry.
+--- The stamp is written in place: a replacement by rename removes the old file
+--- first on Windows, and an interrupted render would leave no stamp.
 --- @param fspath string
---- @return nil
+--- @return boolean True on success
 local function touch(fspath)
-  write_atomic(stamp_path(fspath), tostring(os.time()))
+  local handle = io.open(stamp_path(fspath), 'wb')
+  if not handle then
+    return false
+  end
+  handle:write(tostring(os.time()))
+  handle:close()
+  return true
+end
+
+--- Check whether a cache entry has a stamp.
+--- @param fspath string
+--- @return boolean
+local function has_stamp(fspath)
+  local handle = io.open(stamp_path(fspath), 'rb')
+  if not handle then
+    return false
+  end
+  handle:close()
+  return true
+end
+
+--- Check that a file name has the form that `entry_name` gives.
+--- An earlier version stamped each SVG file of the cache directory, so a stamp
+--- alone does not show that the extension wrote the file.
+--- @param fname string
+--- @return boolean
+local function is_entry_name(fname)
+  return fname:match('^.+%-.+%-%x%x%x%x%x%x%x%x%.svg$') ~= nil
 end
 
 --- Read the last-used epoch from a cache entry's stamp.
@@ -271,7 +304,7 @@ end
 -- ============================================================================
 
 --- Ensure an icon SVG is cached on disk, fetching it if needed.
---- Refreshes the last-used stamp on every hit and write.
+--- Writes the stamp of a new entry, and refreshes a stamp that exists.
 ---
 --- The set and the icon name reach both the API path and the cache file name,
 --- so each one has to be a single path segment. `resolve_reldir` keeps the
@@ -301,7 +334,9 @@ function M.ensure_cached(set, icon, query, options)
   local existing = io.open(fspath, 'rb')
   if existing then
     existing:close()
-    touch(fspath)
+    if has_stamp(fspath) then
+      touch(fspath)
+    end
     return typst_path
   end
 
@@ -311,10 +346,9 @@ function M.ensure_cached(set, icon, query, options)
   end
 
   ensure_dir(dir)
-  if not write_atomic(fspath, data) then
+  if not touch(fspath) or not write_atomic(fspath, data) then
     return nil
   end
-  touch(fspath)
   return typst_path
 end
 
@@ -390,8 +424,9 @@ function M.typst_length(value)
   return nil
 end
 
---- Evict cache entries to keep the cache bounded. Age pass first, then a
---- least-recently-used count cap. Lock-free and idempotent; safe to run
+--- Evict cache entries to keep the cache bounded. An entry is a file that has
+--- a stamp and an entry name. Age pass first, then a least-recently-used count
+--- cap. Lock-free and idempotent; safe to run
 --- concurrently across independent renders: the age pass only removes entries
 --- unused for `max-age` days (which no live render references, since every use
 --- re-stamps), and the count cap never evicts entries used within a short
@@ -427,11 +462,11 @@ function M.cleanup(options)
   --- @type table<integer, table>
   local entries = {}
   for _, fname in ipairs(listing) do
-    if fname:sub(-4) == '.svg' then
-      local fspath = dir .. '/' .. fname
+    local fspath = dir .. '/' .. fname
+    if is_entry_name(fname) and has_stamp(fspath) then
       local used = read_stamp(fspath)
       if used == nil then
-        -- Missing/garbled stamp: treat as in use, re-stamp, never evict now.
+        -- Garbled stamp: treat as in use, re-stamp, never evict now.
         touch(fspath)
         used = now
       end
