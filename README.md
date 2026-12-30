@@ -7,7 +7,7 @@ Works in HTML and in Typst.
 ## Installation
 
 ```bash
-quarto add mcanouil/quarto-iconify@4.3.3
+quarto add mcanouil/quarto-iconify@4.3.4
 ```
 
 This will install the extension under the `_extensions` subdirectory.
