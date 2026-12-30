@@ -2,8 +2,8 @@
 
 ## Unreleased
 
-- fix: Put each preload file in the page as data, so its text can no longer run as a script, and leave out a file that is not valid JSON with a warning.
-- fix: Show preloaded icons without a request to the Iconify API, because the icon component did not see the preload data.
+- fix: Put each preload file in the page as data, so its text can no longer run as a script, and leave out a file that is not valid JSON with a warning. (#127)
+- fix: Show preloaded icons without a request to the Iconify API, because the icon component did not see the preload data. (#127)
 
 ## 4.3.4 (2026-12-30)
 
