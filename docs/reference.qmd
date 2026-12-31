@@ -146,9 +146,18 @@ The page then shows the `fallback` text.
 When there is no `fallback`, the icon component draws that icon, and the browser of the visitor asks the Iconify API for it.
 If a page must make no request, set a `fallback`.
 
-The API can also refuse a render that asks for many new icons in a short time, with the HTTP status 429.
-Wait, then render again.
-The render does not ask again for the icons that are in the cache.
+### The request limit of the API
+
+The render sends one request for each icon that is not in the cache, for `embed` and for Typst output.
+If a render asks for many new icons in a short time, the API refuses the next requests with the HTTP status 429.
+The render then stops the downloads, and gives one warning with the time to wait.
+The output shows the `fallback` text in place of each icon that is not in the cache.
+When there is no `fallback`, the icon component draws an embedded icon, and Typst output has no icon in that place.
+
+Wait for that time, then render again.
+The render asks only for the icons that are not in the cache.
+If the document has many new icons, more than one render can be necessary.
+To build with no request, [commit the cache](examples/typst-output-and-cache.qmd#committing-the-cache).
 
 ## Offline icons
 
