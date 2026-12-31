@@ -146,6 +146,10 @@ The page then shows the `fallback` text.
 When there is no `fallback`, the icon component draws that icon, and the browser of the visitor asks the Iconify API for it.
 If a page must make no request, set a `fallback`.
 
+The API can also refuse a render that asks for many new icons in a short time, with the HTTP status 429.
+Wait, then render again.
+The render does not ask again for the icons that are in the cache.
+
 ## Offline icons
 
 ```yaml
