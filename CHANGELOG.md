@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 4.4.1 (2026-12-31)
+
 - fix: Stop asking the Iconify API for icons, in Typst output and with `embed`, once it refuses a request because of its limit (HTTP 429). One warning gives the time to wait before the next render. (#130)
 - fix: Draw Typst icons that follow the text colour on Quarto 1.5 and 1.6, where the render stopped with an error. (#131)
 
