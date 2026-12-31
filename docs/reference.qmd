@@ -1,7 +1,7 @@
 ---
 title: "Reference"
 subtitle: "Every option the iconify extension accepts."
-description: "The complete iconify configuration: the shortcode syntax, every attribute, document defaults, offline preloading, and the Typst SVG cache."
+description: "The complete iconify configuration: the shortcode syntax, every attribute, document defaults, requests to the Iconify API, offline preloading, and the Typst SVG cache."
 ---
 
 ## Shortcodes
@@ -102,6 +102,54 @@ extensions:
 An attribute on a shortcode overrides the default for that icon.
 Values resolve in one order throughout: the shortcode attribute, then `extensions.iconify`, then the deprecated top-level `iconify` key, which warns once per key.
 
+## Requests to the Iconify API
+
+By default, the browser of each visitor asks the Iconify API for the icons of an HTML page.
+The request goes to `api.iconify.design`, or to `api.simplesvg.com` or `api.unisvg.com` when the first one does not answer.
+These hosts then receive the IP address of the visitor and the names of the icons.
+
+To stop these requests, set `embed`:
+
+```yaml
+extensions:
+  iconify:
+    embed: true
+```
+
+The render then gets the SVG of each icon and writes it in the page.
+A page where each icon is embedded does not load the icon component, and asks no other host for an icon.
+The size, the style, the colour, the rotation, the flip and the accessible name stay the same.
+
+`embed` is also an attribute, for one icon:
+
+```markdown
+{{{< iconify mdi:home embed=true >}}}
+```
+
+The SVG files stay in the cache that Typst output uses, so a later render does not ask for them again.
+The `typst-cache` options of the [Typst output](#typst-output) section set the folder and the limits of that cache.
+
+An embedded icon is a `span` with the class `iconify-embed`, not an `iconify-icon` element.
+If your stylesheet has rules for `iconify-icon`, add the same rules for `.iconify-embed`.
+
+`mode` and `preload` belong to the icon component, and have no effect on an embedded icon.
+The render gives a warning when the document sets one of them together with `embed`, or when an embedded icon has a `mode` attribute.
+
+### An icon that cannot be embedded
+
+An SVG in a page can run scripts and load other files, so the extension reads each file before it uses it.
+It refuses a file that holds a part that Iconify icons do not need: a script, an event attribute, a `foreignObject`, a link to another file, or a `style` element.
+It also refuses an icon with a gradient in the colour of the text, because that gradient does not keep the colour of the icon.
+
+A refused file counts as a failed download, and each icon that fails gives one warning.
+The page then shows the `fallback` text.
+When there is no `fallback`, the icon component draws that icon, and the browser of the visitor asks the Iconify API for it.
+If a page must make no request, set a `fallback`.
+
+The API can also refuse a render that asks for many new icons in a short time, with the HTTP status 429.
+Wait, then render again.
+The render does not ask again for the icons that are in the cache.
+
 ## Offline icons
 
 ```yaml
@@ -114,7 +162,7 @@ extensions:
 ```
 
 Preloading needs the filter to be active, not the shortcode alone.
-The named collections are then available without the CDN.
+The named collections are then available without the Iconify API.
 
 Unlike every other option, `preload` is read from `extensions.iconify` only, with no top-level fallback.
 A file that cannot be read, that does not begin with `{`, or that is not valid JSON, is skipped with a warning and the remaining files still load.
@@ -139,6 +187,6 @@ Typst accepts `em`, `pt`, `cm`, `mm`, `in`, and `%`; any other unit warns and fa
 ## Limitations
 
 - HTML and Typst only. The HTML path requires a format that runs JavaScript, so EPUB renders nothing.
-- In HTML the icon is fetched from the Iconify CDN at page load unless preloaded, so a reader offline sees the `fallback`.
+- In HTML, the browser asks the [Iconify API](#requests-to-the-iconify-api) for an icon that is not embedded or preloaded, so a reader offline sees the `fallback`.
 - `color` is Typst only; in HTML use `style` or the surrounding text colour.
 - `label`, `title`, and `aria-hidden` take no document default; set them per icon. Whether an icon is decorative depends on the text beside that icon, which a document-wide setting cannot know.

@@ -11,6 +11,7 @@ local str = require(quarto.utils.resolve_path('_vendor/quarto-lua-modules/string
 local log = require(quarto.utils.resolve_path('_vendor/quarto-lua-modules/logging.lua'):gsub('%.lua$', ''))
 local meta_mod = require(quarto.utils.resolve_path('_vendor/quarto-lua-modules/metadata.lua'):gsub('%.lua$', ''))
 local typst = require(quarto.utils.resolve_path('_modules/typst.lua'):gsub('%.lua$', ''))
+local embed = require(quarto.utils.resolve_path('_modules/embed.lua'):gsub('%.lua$', ''))
 local css = require(quarto.utils.resolve_path('_modules/css.lua'):gsub('%.lua$', ''))
 local name_mod = require(quarto.utils.resolve_path('_modules/name.lua'):gsub('%.lua$', ''))
 local schema = require(quarto.utils.resolve_path('_vendor/quarto-wizard/schema.lua'):gsub('%.lua$', ''))
@@ -39,11 +40,15 @@ local checker = check.new(schema, EXTENSION_NAME)
 --- @type table<string, boolean>
 local deprecation_warned_keys = {}
 
---- Ensures the Typst SVG cache is pruned at most once per render. The cleanup
+--- Ensures the SVG cache is pruned at most once per render. The cleanup
 --- runs from the shortcode (not the filter) because contributed filters run
 --- before shortcodes expand, so the cache does not yet exist at filter time.
 --- @type boolean
-local typst_cleanup_done = false
+local cache_cleanup_done = false
+
+--- Options of the component that already have a warning.
+--- @type table<string, boolean>
+local component_warned_keys = {}
 
 --- Ensure Iconify HTML dependencies are included.
 --- @return nil
@@ -66,6 +71,16 @@ local function ensure_fallback_runtime()
     version = '1.0.0',
     scripts = { 'iconify-fallback.js' },
     stylesheets = { 'iconify-fallback.css' }
+  })
+end
+
+--- Ensure the stylesheet of the icons that `embed` puts in the page is included.
+--- @return nil
+local function ensure_embed_styles()
+  quarto.doc.add_html_dependency({
+    name = 'iconify-embed',
+    version = '1.0.0',
+    stylesheets = { 'iconify-embed.css' }
   })
 end
 
@@ -350,12 +365,12 @@ local function get_iconify_options(x, arg, meta)
   return document_option(x, meta)
 end
 
---- Collect the Typst cache options for the typst module.
+--- Collect the SVG cache options for the typst module.
 --- The module holds no default of its own, so both the value and the
 --- last-resort fallback are read from `_schema.yml` here.
 --- @param meta table<string, any> Document metadata
 --- @return table<string, string>
-local function typst_cache_options(meta)
+local function cache_options_of(meta)
   local _, options = checker:options(meta)
   return {
     cache_dir = document_option('typst-cache', meta),
@@ -365,6 +380,64 @@ local function typst_cache_options(meta)
     max_age_days = document_option('typst-cache-max-age', meta),
     max_entries = document_option('typst-cache-max-entries', meta),
   }
+end
+
+--- Prune the SVG cache once per render, after an icon has populated it.
+--- @param cache_options table<string, string>
+--- @return nil
+local function prune_cache(cache_options)
+  if not cache_cleanup_done then
+    cache_cleanup_done = true
+    typst.cleanup(cache_options)
+  end
+end
+
+--- Collect the options that the Iconify API applies to the SVG itself.
+--- @param keys table<integer, string> The names of the options
+--- @param kwargs table<string, any> Key-value options for the icon
+--- @param meta table<string, any> Document metadata
+--- @return table<string, string>
+local function api_params(keys, kwargs, meta)
+  --- @type table<string, string>
+  local params = {}
+  for _, key in ipairs(keys) do
+    params[key] = get_iconify_options(key, kwargs, meta)
+  end
+  return params
+end
+
+--- Warn once about each option that only the component reads.
+--- A document can use the component for some icons and `embed` for others, so
+--- a document option counts only when `embed` is a document option too.
+--- @param kwargs table<string, any> Key-value options for the icon
+--- @param meta table<string, any> Document metadata
+--- @return nil
+local function warn_component_options(kwargs, meta)
+  local _, options = checker:options(meta)
+  --- @type boolean
+  local for_document = document_option('embed', meta) == 'true'
+  --- @type table<string, boolean>
+  local is_set = {
+    mode = not str.is_empty(attr_value(kwargs, 'mode'))
+      or (for_document and not str.is_empty(document_option('mode', meta))),
+    preload = for_document and options ~= nil and options.provided.preload ~= nil
+  }
+
+  --- @type table<integer, string>
+  local ignored = {}
+  for _, key in ipairs({ 'mode', 'preload' }) do
+    if is_set[key] and not component_warned_keys[key] then
+      component_warned_keys[key] = true
+      ignored[#ignored + 1] = '"' .. key .. '"'
+    end
+  end
+  if #ignored > 0 then
+    log.log_warning(
+      EXTENSION_NAME,
+      'Ignoring ' .. table.concat(ignored, ' and ') .. ' for the icons that "embed" puts in the page. ' ..
+      'Only the icon component reads such an option.'
+    )
+  end
 end
 
 --- Render an Iconify icon as a Typst `#image`, delegating retrieval and
@@ -404,14 +477,8 @@ local function render_typst(icon, set, default_label, decorative, kwargs, meta)
   end
 
   --- @type table<string, string>
-  local params = {}
-  if not str.is_empty(colour) then params.color = colour end
-  --- @type string
-  local flip = get_iconify_options('flip', kwargs, meta)
-  if not str.is_empty(flip) then params.flip = flip end
-  --- @type string
-  local rotate = get_iconify_options('rotate', kwargs, meta)
-  if not str.is_empty(rotate) then params.rotate = rotate end
+  local params = api_params({ 'flip', 'rotate' }, kwargs, meta)
+  params.color = colour
 
   --- A decorative icon carries no `alt`, which the typst module omits when the
   --- value is empty.
@@ -427,7 +494,7 @@ local function render_typst(icon, set, default_label, decorative, kwargs, meta)
   local inline = get_iconify_options('inline', kwargs, meta)
 
   --- @type table<string, string>
-  local cache_options = typst_cache_options(meta)
+  local cache_options = cache_options_of(meta)
 
   --- @type any
   local result = typst.render({
@@ -442,13 +509,46 @@ local function render_typst(icon, set, default_label, decorative, kwargs, meta)
     options = cache_options
   })
 
-  -- Prune the cache once per render, after at least one icon has populated it.
-  if not typst_cleanup_done then
-    typst_cleanup_done = true
-    typst.cleanup(cache_options)
-  end
+  prune_cache(cache_options)
 
   return result
+end
+
+--- Render an Iconify icon as an SVG in the page, for the `embed` option.
+--- @param opts table Fields: `set`, `icon`, `params` (from `api_params`),
+---   `attributes` (the role, the style and the name, as HTML), `inline`,
+---   `decorative` and `fallback`
+--- @param kwargs table<string, any> Key-value options for the icon
+--- @param meta table<string, any> Document metadata
+--- @return any Pandoc RawInline, or nil when the component has to draw the icon
+local function render_embed(opts, kwargs, meta)
+  --- @type table<string, string>
+  local cache_options = cache_options_of(meta)
+  --- @type string|nil
+  local html = embed.render({
+    set = opts.set,
+    icon = opts.icon,
+    query = typst.build_query(opts.params),
+    options = cache_options,
+    attributes = opts.attributes,
+    inline = opts.inline,
+    instead = str.is_empty(opts.fallback) and 'the icon component' or 'the fallback text'
+  })
+  prune_cache(cache_options)
+
+  if html ~= nil then
+    ensure_embed_styles()
+    warn_component_options(kwargs, meta)
+    return pandoc.RawInline('html', html)
+  end
+  if str.is_empty(opts.fallback) then
+    return nil
+  end
+  return pandoc.RawInline(
+    'html',
+    '<span class="iconify-icon-fallback"' .. (opts.decorative and ' aria-hidden="true"' or '') ..
+    '>' .. str.escape_html(opts.fallback) .. '</span>'
+  )
 end
 
 --- Render an Iconify icon as a Pandoc RawInline for HTML output.
@@ -548,10 +648,8 @@ local function render_icon(args, kwargs, meta)
     return render_typst(icon, set, default_label, decorative, kwargs, meta)
   end
 
-  ensure_html_deps()
-
   --- @type string
-  local attributes = html_attribute('icon', set .. ':' .. icon)
+  local attributes = ''
 
   --- @type string
   local size = resolve_size(get_iconify_options('size', kwargs, meta))
@@ -590,30 +688,42 @@ local function render_icon(args, kwargs, meta)
         html_attribute('title', title)
   end
 
+  --- @type table<string, string>
+  local params = api_params(
+    str.is_empty(size) and { 'width', 'height', 'flip', 'rotate' } or { 'flip', 'rotate' },
+    kwargs, meta
+  )
   --- @type string
-  local width = get_iconify_options('width', kwargs, meta)
-  if not str.is_empty(width) and str.is_empty(size) then
-    attributes = attributes .. html_attribute('width', width)
-  end
+  local inline_option = get_iconify_options('inline', kwargs, meta)
+  --- @type boolean
+  local inline = str.is_empty(inline_option) or inline_option ~= 'false'
   --- @type string
-  local height = get_iconify_options('height', kwargs, meta)
-  if not str.is_empty(height) and str.is_empty(size) then
-    attributes = attributes .. html_attribute('height', height)
-  end
-  --- @type string
-  local flip = get_iconify_options('flip', kwargs, meta)
-  if not str.is_empty(flip) then
-    attributes = attributes .. html_attribute('flip', flip)
-  end
-  --- @type string
-  local rotate = get_iconify_options('rotate', kwargs, meta)
-  if not str.is_empty(rotate) then
-    attributes = attributes .. html_attribute('rotate', rotate)
+  local fallback = get_iconify_options('fallback', kwargs, meta)
+
+  if get_iconify_options('embed', kwargs, meta) == 'true' then
+    --- @type any
+    local embedded = render_embed({
+      set = set,
+      icon = icon,
+      params = params,
+      attributes = role .. attributes,
+      inline = inline,
+      decorative = decorative,
+      fallback = fallback
+    }, kwargs, meta)
+    if embedded ~= nil then
+      return embedded
+    end
   end
 
-  --- @type string
-  local inline = get_iconify_options('inline', kwargs, meta)
-  if str.is_empty(inline) or inline ~= 'false' then
+  ensure_html_deps()
+  attributes = html_attribute('icon', set .. ':' .. icon) .. attributes
+  for _, key in ipairs({ 'width', 'height', 'flip', 'rotate' }) do
+    if not str.is_empty(params[key]) then
+      attributes = attributes .. html_attribute(key, params[key])
+    end
+  end
+  if inline then
     attributes = ' inline ' .. attributes
   end
 
@@ -624,9 +734,6 @@ local function render_icon(args, kwargs, meta)
   if not str.is_empty(mode) and valid_modes[mode] then
     attributes = attributes .. html_attribute('mode', mode)
   end
-
-  --- @type string
-  local fallback = get_iconify_options('fallback', kwargs, meta)
 
   if not str.is_empty(fallback) then
     ensure_fallback_runtime()

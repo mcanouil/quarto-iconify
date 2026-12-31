@@ -7,6 +7,7 @@ description: "The mode attribute in HTML output, the four values it accepts, the
 HTML output draws each icon with the `iconify-icon` web component.
 The `mode` attribute tells that component how to paint the icon.
 Typst output ignores `mode`, because a Typst icon is an SVG file rather than a component.
+An icon that [`embed`](../reference.qmd#requests-to-the-iconify-api) puts in the page ignores it too, for the same reason.
 
 Every icon on this page is drawn by the extension as the page renders.
 The [Reference](../reference.qmd#attributes) lists the values `mode` accepts.

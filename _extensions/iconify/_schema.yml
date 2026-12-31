@@ -50,9 +50,13 @@ options:
     type: boolean
     default: true
     description: "Whether icons sit on the text baseline."
+  embed:
+    type: boolean
+    default: false
+    description: "Whether the render puts the SVG of each icon in the page, so that a visitor's browser does not ask the Iconify API for it. HTML output only."
   mode:
     type: string
-    description: "Rendering mode. HTML output only."
+    description: "Rendering mode of the icon component. HTML output only, and no effect with `embed`."
     enum:
       - svg
       - style
@@ -63,13 +67,13 @@ options:
     description: "Text or an emoji shown when an icon cannot be loaded, whether the name is wrong, the CDN is unreachable, or the reader is offline."
   preload:
     type: array
-    description: "Paths to Iconify collection JSON files, for offline rendering. Requires the filter to be active, with `filters: [iconify]`."
+    description: "Paths to Iconify collection JSON files, for offline rendering. Requires the filter to be active, with `filters: [iconify]`. No effect on an icon that `embed` puts in the page."
     items:
       type: string
   typst-cache:
     type: string
     default: ".quarto/iconify-svg"
-    description: "Where the SVGs are kept, relative to the project root. Point it at a tracked directory to commit a reproducible offline cache."
+    description: "Where the SVGs are kept, for Typst output and for `embed`, relative to the project root. Point it at a tracked directory to commit a reproducible offline cache."
   typst-cache-max-age:
     type: number
     default: 30
@@ -117,6 +121,12 @@ shortcodes:
       inline:
         type: string
         description: "`true` or `false`. Any other value is treated as `true`."
+        enum:
+          - "true"
+          - "false"
+      embed:
+        type: string
+        description: "HTML output only. `true` puts the SVG in the page during the render, and `false` uses the icon component. Any other value is treated as `false`."
         enum:
           - "true"
           - "false"
@@ -174,6 +184,12 @@ shortcodes:
       inline:
         type: string
         description: "`true` or `false`. Any other value is treated as `true`."
+        enum:
+          - "true"
+          - "false"
+      embed:
+        type: string
+        description: "HTML output only. `true` puts the SVG in the page during the render, and `false` uses the icon component. Any other value is treated as `false`."
         enum:
           - "true"
           - "false"

@@ -5,6 +5,9 @@
 --- @author Mickaël Canouil
 --- @version 1.0.0
 ---
+--- HTML output uses the retrieval and the cache of this module for the icons
+--- that `embed` puts in the page.
+---
 --- Typst cannot natively reach the Iconify icon library. This module fetches
 --- the SVG for a requested icon from the public Iconify API, caches it on disk
 --- under the Quarto project cache, and emits a Typst `#image(...)` referencing
@@ -289,23 +292,30 @@ end
 --- Fetch an SVG, preferring Pandoc's mediabag and falling back to curl.
 --- `curl` runs with an argument list, so no shell reads the address.
 --- @param url string
+--- @param accept? fun(data: string): boolean A further check of the SVG
 --- @return string|nil The SVG content, or nil on failure
-local function fetch_svg(url)
+local function fetch_svg(url, accept)
   if failed_urls[url] then
     return nil
+  end
+
+  --- @param data string|nil
+  --- @return boolean
+  local function usable(data)
+    return valid_svg(data) and (accept == nil or accept(data))
   end
 
   local ok, _, data = pcall(function()
     return pandoc.mediabag.fetch(url)
   end)
-  if ok and valid_svg(data) then
+  if ok and usable(data) then
     return data
   end
 
   local piped, out = pcall(pandoc.pipe, 'curl', {
     '-fsL', '--globoff', '--max-time', tostring(CURL_MAX_SECONDS), '--', url
   }, '')
-  if piped and valid_svg(out) then
+  if piped and usable(out) then
     return out
   end
 
@@ -329,8 +339,11 @@ end
 --- @param icon string
 --- @param query string Pre-built query string (may be empty)
 --- @param options table Cache options resolved from `_schema.yml`
---- @return string|nil Typst project-root-relative image path, or nil on failure
-function M.ensure_cached(set, icon, query, options)
+--- @param accept? fun(data: string): boolean A check of a new file. A file that
+---   it refuses counts as a failed download, and is not written.
+--- @return string|nil path Typst project-root-relative image path, or nil on failure
+--- @return string|nil data The content of the file
+function M.ensure_cached(set, icon, query, options, accept)
   if not icon_name.is_valid(set) or not icon_name.is_valid(icon) then
     return nil
   end
@@ -347,14 +360,15 @@ function M.ensure_cached(set, icon, query, options)
 
   local existing = io.open(fspath, 'rb')
   if existing then
+    local content = existing:read('*a')
     existing:close()
     if has_stamp(fspath) then
       touch(fspath)
     end
-    return typst_path
+    return typst_path, content
   end
 
-  local data = fetch_svg(M.build_api_url(set, icon, query))
+  local data = fetch_svg(M.build_api_url(set, icon, query), accept)
   if data == nil then
     return nil
   end
@@ -363,7 +377,7 @@ function M.ensure_cached(set, icon, query, options)
   if not touch(fspath) or not write_atomic(fspath, data) then
     return nil
   end
-  return typst_path
+  return typst_path, data
 end
 
 --- Render an icon as a Typst `#image`, fetching/caching as needed.
