@@ -117,7 +117,7 @@ local function resolve_reldir(options)
   end
 
   if resolved == nil then
-    log.log_error(
+    log.log_warning(
       EXTENSION_NAME,
       'No Typst cache directory is available, so no icon can be cached. ' ..
       'This needs a readable _schema.yml declaring a typst-cache default.'

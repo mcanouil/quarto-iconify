@@ -11,4 +11,4 @@ format:
         #show heading: set text(fill: rgb("#ffcc00"))
 ---
 
-[{{< iconify octicon:check size=5em >}}](https://example.com)
+[{{< iconify octicon:check size="5em" >}}](https://example.com)
