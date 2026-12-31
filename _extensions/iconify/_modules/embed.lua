@@ -48,7 +48,7 @@ local function load(opts)
     reason = reason .. ' (cached file "' .. path:sub(2) .. '")'
   end
   if limited and reason == nil then
-    return nil, nil
+    return nil
   end
   return document, reason or 'the download failed'
 end
