@@ -49,8 +49,11 @@
 --- Nothing here stops a render unless the environment variable
 --- `QUARTO_SCHEMA_STRICT` is `1`. A schema is configuration, and a fault in the
 --- configuration must not remove the document. Strict mode is for the CI of an
---- extension's own repository, where a finding of an error kind must fail the
+--- extension's own repository, where a finding of a strict kind must fail the
 --- build. Authors never set it.
+---
+--- Outside strict mode, every finding is a warning. Both engines then write the
+--- whole page and end with exit status 0.
 
 local M = {}
 
@@ -81,69 +84,29 @@ local str = load_sibling('string.lua')
 -- KINDS
 -- ============================================================================
 
---- The level each kind of finding is reported at, and whether it ends a render
---- in strict mode. This is the only place either is decided, so a later change
---- to what an extension must correct is a change to this table and nothing
---- else.
+--- Whether each kind of finding ends the render in strict mode. This is the
+--- only place that decides it.
 ---
---- The levels are what authors see, and outside strict mode no finding stops a
---- render. A finding is a warning, with two exceptions. An unreadable schema is
---- an error, because no check runs after it. A missing required argument is an
---- error, because the shortcode renders nothing without it, which is the one
---- finding that changes the document.
----
---- A rejected document option keeps the error level it has today: it names a
---- value the extension cannot use, and the author has to correct it. A rejected
---- format option is the same finding about the same document, one section over,
---- so it takes the same level.
----
---- A finding about an element's attribute is a warning instead. The attribute
---- stays on the element whatever the schema says, so the rendered output does
---- not change because of it, which is the reason a shortcode attribute is a
---- warning too. A cell option is the same: this module reports it and hands
---- the options back, and the cell renders whatever the finding says.
----
---- `misuse` is the one kind that is not about the document. It reports a fault
---- in the extension calling this module, and it is an error because the caller
---- is handed no value and would otherwise carry on with nil.
----
---- `outdated_validator` reports a vendored validator that lacks a function this
---- module calls. It is an error, because a whole section goes unchecked.
----
---- `strict` marks the kinds that end a render in strict mode, whatever their
---- level: every kind except the warning kinds.
---- @type table<string, {level: string, strict: boolean}>
+--- `misuse` reports a fault in the extension that calls this module, not in the
+--- document. `outdated_validator` reports a vendored validator that lacks a
+--- function this module calls, so a whole section goes unchecked.
+--- @type table<string, boolean>
 local KINDS = {
-  schema = { level = 'error', strict = true },
-  option_error = { level = 'error', strict = true },
-  option_warning = { level = 'warning', strict = false },
-  call_error = { level = 'warning', strict = true },
-  call_warning = { level = 'warning', strict = false },
-  missing_argument = { level = 'error', strict = true },
-  misuse = { level = 'error', strict = true },
-  attribute_error = { level = 'warning', strict = true },
-  attribute_warning = { level = 'warning', strict = false },
-  format_error = { level = 'error', strict = true },
-  format_warning = { level = 'warning', strict = false },
-  cell_error = { level = 'warning', strict = true },
-  cell_warning = { level = 'warning', strict = false },
-  outdated_validator = { level = 'error', strict = true },
+  schema = true,
+  option_error = true,
+  option_warning = false,
+  call_error = true,
+  call_warning = false,
+  missing_argument = true,
+  misuse = true,
+  attribute_error = true,
+  attribute_warning = false,
+  format_error = true,
+  format_warning = false,
+  cell_error = true,
+  cell_warning = false,
+  outdated_validator = true,
 }
-
---- The reporting function for each level.
---- @type table<string, function>
-local REPORTERS = {
-  error = log.log_error,
-  warning = log.log_warning,
-}
-
--- A level with no reporter is the mistake a change to `KINDS` makes, and it
--- is caught here, at load, rather than at the one render that reaches that kind
--- of finding.
-for kind, entry in pairs(KINDS) do
-  assert(REPORTERS[entry.level] ~= nil,
-    string.format('schema-check: "%s" maps to the unknown level "%s"', kind, tostring(entry.level)))
-end
 
 -- ============================================================================
 -- PRIVATE HELPERS
@@ -238,66 +201,41 @@ end
 local Checker = {}
 Checker.__index = Checker
 
---- Report one finding at the level its kind is mapped to.
---- A kind with no entry in `KINDS` is a fault in this module, and it says so
---- rather than reporting the finding at a level nobody chose. It is reported
---- rather than raised, because a fault here must not remove a document.
----
---- In strict mode, a strict kind, or a kind with no entry, is logged as an
---- error and kept in `failures`. `_settle` ends the render once the
---- check has reported everything it found.
+--- Report one finding as a warning, or keep it for `_settle` in strict mode.
+--- A kind with no entry in `KINDS` is a fault in this module. The message says
+--- so, and the kind counts as strict.
 --- @param kind string A key of `KINDS`
 --- @param message string The message to report
 --- @return nil
 function Checker:_report(kind, message)
-  --- @type table|nil
-  local entry = KINDS[kind]
-  if entry == nil then
-    message = string.format('schema-check has no severity for "%s": %s', tostring(kind), message)
-    log.log_error(self.extension, message)
-    if self.strict then
-      self.failures[#self.failures + 1] = message
-    end
-    return
+  --- @type boolean|nil
+  local strict = KINDS[kind]
+  if strict == nil then
+    message = string.format('schema-check has no kind "%s": %s', tostring(kind), message)
+    strict = true
   end
-  if self.strict and entry.strict then
-    log.log_error(self.extension, message)
+  if self.strict and strict then
     self.failures[#self.failures + 1] = message
     return
   end
-  REPORTERS[entry.level](self.extension, message)
+  log.log_warning(self.extension, message)
 end
 
---- End the render with exit status 1 if the check that just ran reported a
---- strict finding, and otherwise hand back what the check returns. Each public
---- check returns through here, so it logs every finding before the one exit.
---- In Quarto 1, `os.exit` ends the process, so nothing after it runs. In
---- Quarto 2, `os.exit` raises an error that names no finding, and in a filter
---- the messages logged before it are lost. The findings are then raised as the
---- error, and a filter shows them all. For a shortcode, Quarto 2 shows only the
---- first finding.
---- Engine status: undecided (Quarto 1).
---- Reason: Quarto 1 logs an error raised in a filter and still renders the document, so the check calls `os.exit`.
---- Upstream: not filed
---- Remove when: an error raised in a filter ends the render in Quarto 1.
+--- End the render with exit status 1 if the check that just ran kept a strict
+--- finding, and otherwise hand back what the check returns. Each public check
+--- returns through here, so one message holds every finding of the check.
 --- @param ... any What the check returns
 --- @return any ...
 function Checker:_settle(...)
   local failures = self.failures
   if #failures > 0 then
     self.failures = {}
-    -- Engine status: undecided (q2).
-    -- Reason: q2 drops the log messages of a filter that calls `os.exit`.
-    -- Upstream: not filed
-    -- Remove when: q2 shows the messages logged before `os.exit`.
-    if not pcall(os.exit, 1) then
-      error('[' .. self.extension .. '] ' .. table.concat(failures, '\n[' .. self.extension .. '] '), 0)
-    end
+    log.fail(self.extension, table.concat(failures, '\n[' .. self.extension .. '] '))
   end
   return ...
 end
 
---- Report a validator's errors and warnings under one kind's pair of levels.
+--- Report a validator's errors and warnings under one pair of kinds.
 --- @param kind string The prefix of a `<kind>_error` and `<kind>_warning` pair in `KINDS`
 --- @param errors string[] The validator's errors
 --- @param warnings string[] The validator's warnings
@@ -720,7 +658,7 @@ function Checker:call(name, args, kwargs)
   if #missing > 0 then
     -- The only message about the missing argument: the schema's own `required`
     -- wording says the same thing, and reporting both would state one fault
-    -- twice at two severities. Attribute warnings above still stand, and every
+    -- twice. Attribute warnings above still stand, and every
     -- other finding about this call is secondary to there being no output.
     for _, argument in ipairs(missing) do
       --- The example comes from the schema, so that each shortcode carries its
@@ -1002,19 +940,28 @@ function M.guard(checker, filters, options)
   return guarded
 end
 
---- Wrap a shortcode handler so it returns nothing when the extension is
---- switched off for the document.
+--- Wrap a shortcode handler so it returns nothing, or its fallback, when the
+--- extension is switched off for the document.
 ---
 --- The options are read from the metadata of the first call only, so a page
 --- with many calls reports each finding once.
---- A switched off call returns nothing and logs nothing.
+--- Without a fallback, a switched off call returns nothing and logs nothing.
+---
+--- A shortcode whose argument is content gives a `fallback`, which returns that
+--- content for a switched off call. It gets the arguments of the handler.
+--- The handler does not run, so its `checker:call` does not check the call, and
+--- the fallback must accept a call with a missing argument.
+--- A fallback that is not a function is reported as `misuse` and ignored.
+---
 --- A handler that is not a function, such as a misspelt name that reads nil,
 --- is reported as `misuse`, and every call then returns nothing.
 --- @param checker Checker The checker of the extension
 --- @param handler function The shortcode handler
+--- @param fallback function|nil Returns the content of a switched off call, or nil for nothing
 --- @return function wrapped A handler with the same arguments
 --- @usage return { ['iconify'] = schema_check.shortcode(checker, iconify) }
-function M.shortcode(checker, handler)
+--- @usage return { ['animate'] = schema_check.shortcode(checker, animate, text_only) }
+function M.shortcode(checker, handler, fallback)
   require_checker(checker, 'shortcode')
 
   -- A shortcode alone in its paragraph runs in block context. One empty
@@ -1039,10 +986,21 @@ function M.shortcode(checker, handler)
     end
   end
 
+  if fallback ~= nil and type(fallback) ~= 'function' then
+    checker:_report('misuse', 'schema-check: `shortcode` was given a '
+      .. type(fallback) .. ' as its fallback, not a function')
+    checker:_settle()
+    fallback = nil
+  end
+
   local switch = new_switch(checker)
   return function(args, kwargs, meta, raw_args, context)
     if not switch(meta) then
-      return nothing(context)
+      local kept = fallback and fallback(args, kwargs, meta, raw_args, context)
+      if kept == nil then
+        return nothing(context)
+      end
+      return kept
     end
     return handler(args, kwargs, meta, raw_args, context)
   end

@@ -4,9 +4,9 @@ format: html
 _quarto:
   tests:
     html:
-      shouldError: true
+      noErrors: true
       printsMessage:
-        level: ERROR
+        level: WARN
         regex: "set-or-icon"
 ---
 
