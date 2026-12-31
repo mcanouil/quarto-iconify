@@ -33,7 +33,7 @@ local warned_icons = {}
 --- A new file that the check refuses is not written to the cache.
 --- @param opts table The fields `set`, `icon`, `query` and `options` of `M.render`
 --- @return IconDocument|nil document The checked SVG
---- @return string reason Why there is none
+--- @return string|nil reason Why there is none, or nil when a warning said it
 local function load(opts)
   local document, reason
   --- @param data string
@@ -43,9 +43,12 @@ local function load(opts)
     return document ~= nil
   end
 
-  local path, data = typst.ensure_cached(opts.set, opts.icon, opts.query, opts.options, accept)
+  local path, data, limited = typst.ensure_cached(opts.set, opts.icon, opts.query, opts.options, accept)
   if path ~= nil and document == nil and not accept(data) then
     reason = reason .. ' (cached file "' .. path:sub(2) .. '")'
+  end
+  if limited and reason == nil then
+    return nil, nil
   end
   return document, reason or 'the download failed'
 end
@@ -80,7 +83,7 @@ function M.render(opts)
     icons[request] = document and write(document) or false
 
     local id = opts.set .. ':' .. opts.icon
-    if document == nil and not warned_icons[id] then
+    if document == nil and reason ~= nil and not warned_icons[id] then
       warned_icons[id] = true
       log.log_warning(
         EXTENSION_NAME,

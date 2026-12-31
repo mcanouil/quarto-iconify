@@ -19,7 +19,7 @@ cat >"${work}/bin/curl" <<'STUB'
 for url; do :; done
 echo "${url}" >>"${CURL_LOG}"
 path=${url#https://api.iconify.design/}
-cat "${API}/${path%%\?*}" 2>/dev/null || exit 22
+cat "${API}/${path%%\?*}" 2>/dev/null && printf '\n200 ' || printf '\n404 '
 STUB
 chmod +x "${work}/bin/curl"
 export PATH="${work}/bin:${PATH}" API="${work}/api" CURL_LOG="${work}/curl.log"

@@ -16,6 +16,7 @@ mkdir -p "${work}/bin" "${work}/icons"
 cat >"${work}/bin/curl" <<'STUB'
 #!/bin/sh
 echo '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16"></svg>'
+printf '\n200 '
 STUB
 chmod +x "${work}/bin/curl"
 export PATH="${work}/bin:${PATH}"

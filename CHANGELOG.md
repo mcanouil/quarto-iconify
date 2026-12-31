@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- fix: Stop asking the Iconify API for icons, in Typst output and with `embed`, once it refuses a request because of its limit (HTTP 429). One warning gives the time to wait before the next render.
+
 ## 4.4.0 (2026-12-31)
 
 - feat: Add the `embed` option, which puts the SVG of each icon in the HTML page during the render, so that visitors send no request to the Iconify API. The default does not change. (#128)
