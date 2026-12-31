@@ -444,19 +444,27 @@ function M.render(opts)
 
   --- @type string
   local source = '"' .. str.escape_typst_string(typst_path) .. '"'
+  --- @type string
+  local draw = 'image'
   if opts.follow_text then
     -- The SVG paints with `currentColor`, which Typst draws black. Read the
     -- file and swap in the text fill, so the icon takes the colour of the text
     -- around it (body, link or heading). `text.fill` needs a `context`, and
     -- only a plain colour has a hex value; a gradient or a tiling falls back
     -- to black, as the unmodified SVG would.
-    source = 'bytes(read(' .. source .. ').replace("currentColor", ' ..
-        'if type(text.fill) == color { text.fill.to-hex() } else { "#000000" })), ' ..
-        'format: "svg"'
+    local svg = 'read(' .. source .. ').replace("currentColor", ' ..
+        'if type(text.fill) == color { text.fill.to-hex() } else { "#000000" })'
+    if quarto.version < '1.7' then
+      -- `image` takes the content of a file only from Typst 0.13, in Quarto 1.7.
+      draw = 'image.decode'
+    else
+      svg = 'bytes(' .. svg .. ')'
+    end
+    source = svg .. ', format: "svg"'
   end
 
   --- @type string
-  local image = 'image(' .. source .. ', height: ' .. height .. alt_arg .. ')'
+  local image = draw .. '(' .. source .. ', height: ' .. height .. alt_arg .. ')'
   if opts.inline then
     image = 'box(baseline: 0.125em, ' .. image .. ')'
   end
